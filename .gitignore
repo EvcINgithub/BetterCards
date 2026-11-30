@@ -47,6 +47,9 @@ NuGet.Config
 /不兼容mod/
 /接受材料/
 /GitHub发布文件审核.md
+/测试说明.md
+/安装说明.md
+/历史版本方案说明.md
 /开源整理记录/
 
 # Example profile contains the hash of a particular compiled extension DLL.

@@ -17,7 +17,7 @@
 
 游戏内入口：**设置 → 游戏设置 → BetterCards**。当前局规则锁定，编辑和切换方案影响之后的新局。
 
-安装和数据迁移见 [安装说明](安装说明.md)，历史范围见 [历史版本方案说明](历史版本方案说明.md)。GitHub 的源码 ZIP 不能直接作为游戏 Mod 安装；应使用安装包或自行编译。
+GitHub 的源码 ZIP 不能直接作为游戏 Mod 安装；应使用安装包或自行编译。
 
 ## 扩展动作 Mod
 
@@ -48,7 +48,7 @@ API 1 支持独立 Mod 注册打出时动作、可编辑参数和动态数值，
   -NuGetSource 'D:/Tools/Godot/GodotSharp/Tools/nupkgs'
 ```
 
-更多测试环境说明见 [测试说明](测试说明.md)。示例扩展的安装方法见其 [README](examples/BetterCardsExampleActions/README.md)。
+示例扩展的安装方法见其 [README](examples/BetterCardsExampleActions/README.md)。
 
 ## 源码结构
 
