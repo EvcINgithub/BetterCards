@@ -15,7 +15,7 @@ internal sealed partial class ModularEditorOverlay
     }
     internal void ReloadProfile()
     {
-        _selected=null;_deleted.Clear();_cardIndex.Clear();_moduleQuery="";_typeFilter="Any";_search.Text="";_poolFilter.Select(0);_draft=ModularRuntime.Draft;RefreshScope();RefreshCards();
+        _selected=null;_deleted.Clear();_listFeedback.Hide();_operationMessage.Text="";_operationMessage.TooltipText="";_cardIndex.Clear();_moduleQuery="";SetTypeFilter("Any");_search.Text="";_poolFilter.Select(0);_draft=ModularRuntime.Draft;RefreshScope();RefreshCards();
         if(_visible.Count>0){_cards.Select(0);Select(0);}else Render();MarkSaved();
     }
 }

@@ -135,13 +135,13 @@ internal static class ExtensionSmoke
         var editor=parent.GetNode<ModularEditorOverlay>("BetterCardsModuleEditor");
         AccessTools.Method(typeof(ModularEditorOverlay),"AddCard").Invoke(editor,null);
         AccessTools.Method(typeof(ModularEditorOverlay),"ShowModuleChooser").Invoke(editor,null);
-        var picker=(ItemList)AccessTools.Field(typeof(ModularEditorOverlay),"_modulePicker").GetValue(editor)!;
-        var entries=Enumerable.Range(0,picker.ItemCount).Select(i=>picker.GetItemText(i)).ToArray();
+        var picker=(Tree)AccessTools.Field(typeof(ModularEditorOverlay),"_modulePicker").GetValue(editor)!;
+        var entries=picker.GetRoot().GetChildren().Select(item=>item.GetText(0)).ToArray();
         Check(entries.Any(t=>t.Contains("余牌打击")&&t.Contains("示例动作包")),"Workshop auto collection and owner label");
         Check(WorkshopSearch.Index("余牌打击").Contains("ypdj"),"Extension pinyin searchable");
         IEnumerable<Node> Descendants(Node n)=>n.GetChildren().SelectMany(c=>new[]{c}.Concat(Descendants(c)));
         var search=Descendants(editor).OfType<LineEdit>().Last(l=>l.PlaceholderText.StartsWith("搜索效果、"));search.Text="ypdj";search.EmitSignal(LineEdit.SignalName.TextChanged,"ypdj");
-        Check(picker.ItemCount==1&&picker.GetItemMetadata(0).AsString()==strikeId,"Actual picker pinyin filter");
+        Check(picker.GetRoot().GetChildCount()==1&&picker.GetSelected().GetMetadata(0).AsString()==strikeId,"Actual picker pinyin filter");
         editor.GetNode<ConfirmationDialog>("ModuleChooser").EmitSignal(ConfirmationDialog.SignalName.Confirmed);
         var draft=editor.CaptureProfileDraft();Check(draft.Cards.Last().Effects.Single().Extension==effect.Extension,"UI add and capture stamp dependency");
         parent.QueueFree();await root.ToSignal(root.GetTree(),SceneTree.SignalName.ProcessFrame);

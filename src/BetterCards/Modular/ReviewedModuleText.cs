@@ -39,6 +39,9 @@ internal static partial class ReviewedModuleText
     internal static string? TryDescribe(EffectDefinition e,int level,Func<string,string> number,Func<string,decimal>? value=null)
     {
         decimal V(string k)=>value?.Invoke(k)??e.Numbers[k].At(level);string N(string k)=>number(k);
+        if ((e.Template.StartsWith("RolePower.",StringComparison.Ordinal) || e.Template.StartsWith("Apply.",StringComparison.Ordinal)
+            || e.Template.StartsWith("ApplySelf.",StringComparison.Ordinal)) && PowerGrantText.Describe(e,V("amount"),N("amount")) is {} powerText)
+            return powerText;
         if(e.Template is "Legacy099.Begone" or "Legacy099.Charge" or "Legacy099.SoulToDraw" or "Legacy099.Seance"){
             var cardName=e.Template switch{"Legacy099.Begone"=>"仆从俯冲轰炸","Legacy099.Charge"=>"仆从打击",_=>"灵魂"};
             if(V("upgradeMode")>0)cardName+="+";

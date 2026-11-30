@@ -11,18 +11,20 @@ using MegaCrit.Sts2.Core.Models.Events;
 using MegaCrit.Sts2.Core.Models.Monsters;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.Models.Relics;
+using MegaCrit.Sts2.Core.Nodes.Cards;
 using MegaCrit.Sts2.Core.ValueProps;
 
 static class SpecialFullSmoke
 {
  const string Profile="builtin-all-complete-0099";
- internal static async Task Run()
+ internal static async Task Run(Node root)
  {
   var checks=0;void Check(bool ok,string why){if(!ok)throw new Exception("Special full: "+why);checks++;}
   ModularRuntime.SelectProfile(Profile);Check(ModularRuntime.Cards.Count==667,"Full roster");
   var ids=RoleCatalog.SpecialActions.Select(a=>a.Name).Distinct().ToArray();Check(ids.Length==64,"Special roster");
   var errors=new List<string>();var plays=0;
   using(var b=new RoleMechanismSmoke.Battle("special-full")){
+   await CheckInfectionPreview(root,b,Check);
    foreach(var name in ids)foreach(var level in new[]{0,1}){
     try{
      b.Reset();for(int i=0;i<5;i++)b.Add("StrikeIronclad",PileType.Draw);b.Add("StrikeIronclad");b.Add("DefendIronclad");b.Add("Shiv",PileType.Discard);
@@ -56,5 +58,28 @@ static class SpecialFullSmoke
   if(errors.Count>0)throw new Exception(errors.Count+" special card failures");
   var exported=ModularRuntime.ExportProfile(Profile);var imported=ModularRuntime.ImportProfile(exported,"special-complete");Check(imported.Configuration.Cards.Count==667&&ModularRuntime.Profiles.SelectedId==Profile,"Complete profile transfer");ModularRuntime.DeleteProfile(imported.Id);
   GD.Print($"PASS: {checks} special099 full checks; {plays} base/upgraded special cards, native event and monster flows, passive hooks, save and profile transfer.");
+ }
+ private static async Task CheckInfectionPreview(Node root,RoleMechanismSmoke.Battle battle,Action<bool,string> check)
+ {
+  var parasite=ModelDb.Monster<PhrogParasite>().ToMutable();
+  battle.State.AddCreature(battle.State.CreateCreature(parasite,CombatSide.Enemy,null));
+  await (Task)AccessTools.Method(typeof(PhrogParasite),"InfectMove").Invoke(parasite,[new[]{battle.Player.Creature}])!;
+  var added=PileType.Discard.GetPile(battle.Player).Cards.ToArray();
+  check(added.Length==3 && added.All(card=>card is BetterCardsRole_114_Infection),"Parasite adds three modular Infection cards");
+
+  // The engine test mode skips card popups. Bind the cards to the same NCard scene the popup uses.
+  var view=ResourceLoader.Load<PackedScene>("res://scenes/cards/card.tscn").Instantiate<NCard>();
+  root.AddChild(view);
+  try{
+   var native=ModelDb.Card<Infection>();
+   var copy=CustomCards.ArtPreview(((FoolPrototypeCard)added[0]).Definition);
+   foreach(var card in added.Append<CardModel>(copy).Append(native)){
+    check(card.HasBuiltInOverlay && card.OverlayPath==native.OverlayPath && ResourceLoader.Exists(card.OverlayPath),"Infection overlay resource for "+card.Id);
+    view.Model=card;
+    check(view.OverlayContainer.GetChildren().Any(child=>child.SceneFilePath==native.OverlayPath),"Native infection effect attached to preview for "+card.Id);
+   }
+   view.Model=battle.Add("StrikeIronclad");
+   check(view.OverlayContainer.GetChildCount()==0,"Reusing the preview for Strike clears the Infection effect");
+  }finally{view.Free();}
  }
 }

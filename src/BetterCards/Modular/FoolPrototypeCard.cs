@@ -56,6 +56,10 @@ public abstract partial class FoolPrototypeCard : CardModel, IModularCard
     public override bool HasStarCostX=>_definition.StarXCost;
     public override CardPoolModel Pool=>ModularRuntime.Pool(_definition.RewardPool);
     public override CardPoolModel VisualCardPool=>ModularRuntime.Pool(_definition.VisualPool);
+    internal string? NativeOverlayPath =>
+        CardArtPresentation.Native(_definition.SourceCard??_definition.Replaces) is { HasBuiltInOverlay: true } source
+            ? source.OverlayPath : null;
+    public override bool HasBuiltInOverlay => NativeOverlayPath is {} path && Godot.ResourceLoader.Exists(path,"PackedScene");
     public override string PortraitPath {
         get {if(CardArtPresentation.NativePath(_definition.Artwork?.NativeCard) is {} chosen)return chosen;if(HasScience)return R_MadScience_GetPortraitPath(Type);var original=Original?.PortraitPath??RemovedPortraitPath;
             return Godot.ResourceLoader.Exists(original)?original:Godot.ResourceLoader.Exists(Original?.BetaPortraitPath??"")?Original!.BetaPortraitPath:MissingPortraitPath;}

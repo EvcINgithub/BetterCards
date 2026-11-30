@@ -54,7 +54,30 @@ internal static class CustomCards
 }
 [HarmonyPatch(typeof(ModelDb),"get_All")]
 internal static class StableCustomTypeCatalogPatch
-{[HarmonyPostfix]private static void Postfix(ref IEnumerable<AbstractModel> __result)=>__result=__result.Where(m=>!CustomCards.IsCustom(m.Id.ToString()));}
+{
+    internal static IEnumerable<AbstractModel> NetworkModels(IEnumerable<AbstractModel> models) =>
+        models.Where(model => model is not BetterCardsDynamicCard || !CustomCards.IsCustom(model.Id.ToString()));
+
+    [HarmonyPostfix]
+    private static void Postfix(ref IEnumerable<AbstractModel> __result) => __result = NetworkModels(__result);
+}
+
+[HarmonyPatch(typeof(ModelIdSerializationCache), nameof(ModelIdSerializationCache.Init))]
+internal static class CustomCardCacheInputPatch
+{
+    // Filter at the numbering site as well. A precompiled caller can inline the ModelDb.All getter.
+    [HarmonyTranspiler]
+    private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+    {
+        var getter = AccessTools.PropertyGetter(typeof(ModelDb), nameof(ModelDb.All));
+        foreach (var instruction in instructions)
+        {
+            yield return instruction;
+            if (instruction.Calls(getter))
+                yield return CodeInstruction.Call(typeof(StableCustomTypeCatalogPatch), nameof(StableCustomTypeCatalogPatch.NetworkModels));
+        }
+    }
+}
 [HarmonyPatch(typeof(ModelIdSerializationCache),nameof(ModelIdSerializationCache.GetNetIdForEntry))]
 internal static class CustomCardSortingIdPatch
 {[HarmonyPrefix]private static bool Prefix(string entry,ref int __result){if(!CustomCards.IsCustom("CARD."+entry))return true;__result=ModelIdSerializationCache.GetNetIdForEntry(CustomCards.CarrierId.Entry);return false;}}

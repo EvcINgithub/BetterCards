@@ -19,6 +19,20 @@ internal static class WorkshopUi
         var values=new[]{.75f,1f,1.25f,1.5f};foreach(var v in values)picker.AddItem($"缩放 {v*100:0}%");picker.Select(Array.IndexOf(values,_scale) is var index&&index>=0?index:1);
         picker.ItemSelected+=i=>{_scale=values[i];try{Directory.CreateDirectory(WorkshopStorage.DirectoryPath);System.IO.File.WriteAllText(SettingsPath,_scale.ToString(System.Globalization.CultureInfo.InvariantCulture));}catch(Exception ex){GD.Print("[BetterCards] UI setting not saved: "+ex.Message);}};parent.AddChild(picker);
     }
+    internal static void StyleScrollBar(VScrollBar bar)
+    {
+        StyleBoxFlat Style(string color, int minimumHeight) => new()
+        {
+            BgColor = new Color(color),
+            ContentMarginLeft = 8, ContentMarginRight = 8,
+            ContentMarginTop = minimumHeight / 2, ContentMarginBottom = minimumHeight / 2
+        };
+        bar.AddThemeStyleboxOverride("scroll", Style("#292824", 0));
+        bar.AddThemeStyleboxOverride("grabber", Style("#B69564", 24));
+        bar.AddThemeStyleboxOverride("grabber_highlight", Style("#E8C383", 24));
+        bar.AddThemeStyleboxOverride("grabber_pressed", Style("#D7A862", 24));
+    }
+
     internal static void Fit(Control root)
     {
         if(root.GetParent() is not Control parent)return;

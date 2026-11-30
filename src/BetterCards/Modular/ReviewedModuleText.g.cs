@@ -2,6 +2,9 @@
 namespace BetterCards.Modular;
 internal static partial class ReviewedModuleText {
 private static readonly Dictionary<string,string> Text=new(){
+["RolePower.HelloWorldPower|Self"]="在你的回合开始时，将{amount}张随机普通牌加入你的手牌。",
+["RolePower.ReboundPower|Self"]="将你在本回合打出的下{amount}张牌放置到你的抽牌堆顶部。",
+["RolePower.GodByrdPower|Self"]="在你的下个回合开始时，对所有敌人造成{amount}点伤害。",
 ["RolePower.AutomationPower|Self"]="\u4f60\u6bcf\u62bd10\u5f20\u724c\uff0c\u83b7\u5f97{amount}\u70b9\u80fd\u91cf\u3002",
 ["RolePower.BeaconOfHopePower|Self"]="\u6bcf\u5f53\u4f60\u5728\u4f60\u7684\u56de\u5408\u83b7\u5f97[gold]\u683c\u6321[/gold]\u65f6\uff0c\u5176\u4ed6\u73a9\u5bb6\u83b7\u5f97\u76f8\u5e94\u4e00\u534a\u7684[gold]\u683c\u6321[/gold]\u3002",
 ["RolePower.CalamityPower|Self"]="\u6bcf\u5f53\u4f60\u6253\u51fa\u4e00\u5f20\u653b\u51fb\u724c\u65f6\uff0c\u5c06\u4e00\u5f20\u968f\u673a\u653b\u51fb\u724c\u6dfb\u52a0\u5230\u4f60\u7684[gold]\u624b\u724c[/gold]\u3002",
@@ -268,7 +271,7 @@ private static readonly Dictionary<string,string> Text=new(){
 ["ShootWeakVulnerable|SelectedEnemy"]="发射。造成{amount}点伤害。给予目标{power}层虚弱与易伤。",
 ["ShootWithAimMultiplier|SelectedEnemy"]="发射。造成{amount}点伤害。瞄准加成乘以{multiplier}。",
 ["SummonOsty|Self"]="召唤{amount}。",
-["TimberFatalSweep114|SelectedEnemy"]="造成{amount}点伤害。击杀时对所有敌人造成{fatalAmount}点伤害；",
+["TimberFatalSweep114|SelectedEnemy"]="造成{amount}点伤害。如果击杀目标，在同一次攻击中对所有敌人造成{fatalAmount}点伤害。",
 ["TimberFatalSweep|SelectedEnemy"]="造成{amount}点伤害。如果这次伤害击杀目标，对所有敌人造成{fatalAmount}点伤害。",
 ["TopDeckFromDiscard|Self"]="从弃牌堆选择{count}张牌放到抽牌堆顶。",
 ["TransformHandToTheShot|Self"]="选择你手牌中的{count}张牌，将其变化为全力射击。",

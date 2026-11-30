@@ -4,8 +4,6 @@ namespace BetterCards.Modular;
 
 internal sealed partial class ModularEditorOverlay
 {
-    private VBoxContainer? _section;
-    private readonly Dictionary<VBoxContainer,Button> _sections=new();
     private readonly HBoxContainer _workColumns=new(){SizeFlagsVertical=SizeFlags.ExpandFill};
     private readonly PanelContainer _previewPanel=new(){CustomMinimumSize=new(320,0)};
     private readonly WorkshopCardPreview _liveCard=new();
@@ -13,9 +11,14 @@ internal sealed partial class ModularEditorOverlay
     private readonly Label _dirtyLabel=new();
     private readonly Label _toast=new(){MouseFilter=MouseFilterEnum.Ignore,Visible=false};
     private readonly Button _issue=new(){Visible=false,Alignment=HorizontalAlignment.Left,TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis};
-    private readonly Button _drawerButton=new(){Text="预览卡面 ◀"};
+    private readonly Button _drawerButton=new(){Text="看卡面"};
+    private readonly Label _compactDescription=new(){TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis,MouseFilter=MouseFilterEnum.Pass};
     private readonly HFlowContainer _batchBar=new(){Visible=false};
     private readonly Label _selectionCount=new();
+    private readonly HBoxContainer _listFeedback=new(){Visible=false,CustomMinimumSize=new(0,42)};
+    private readonly Label _operationMessage=new(){SizeFlagsHorizontal=SizeFlags.ExpandFill,AutowrapMode=TextServer.AutowrapMode.WordSmart,MaxLinesVisible=2,TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis,MouseFilter=MouseFilterEnum.Pass};
+    private Button _undoDelete=null!;
+    private readonly Dictionary<string,Button> _typeButtons=new();
     private readonly Label _compactSummary=new(){AutowrapMode=TextServer.AutowrapMode.WordSmart};
     private readonly ScrollContainer _editScroll=new(){SizeFlagsVertical=SizeFlags.ExpandFill,HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};
     private string _savedJson="",_typeFilter="Any",_lastStatus="";
@@ -47,25 +50,45 @@ internal sealed partial class ModularEditorOverlay
         var left=new VBoxContainer{CustomMinimumSize=new(240,0)};_workColumns.AddChild(left);
         left.AddChild(_search);_poolFilter=Options(["Any",..Pools],"Any",["全部牌池",..PoolLabels]);left.AddChild(_poolFilter);
         var types=new HFlowContainer();left.AddChild(types);
-        foreach(var (key,label) in new[]{("Any","全部"),("Attack","攻"),("Skill","技"),("Power","能")})Button(types,label,()=>{if(!Capture())return;_typeFilter=key;RefreshCards();});
-        var tools=new HFlowContainer();left.AddChild(tools);Button(tools,"+ 新增",AddCard);Button(tools,"复制",CopyCard);_deleteButton=Button(tools,"删除",DeleteCard);
-        var batch=new HFlowContainer();left.AddChild(batch);batch.AddChild(_batchMode);Button(batch,"全选结果",SelectVisibleCards);Button(batch,"取消选择",()=>{_cards.DeselectAll();UpdateSelectionCount();});
-        var menu=new MenuButton{Text="卡牌操作 ▾"};left.AddChild(menu);var popup=menu.GetPopup();
-        foreach(var t in new[]{"撤销上次删除","删除选中卡牌","复制选中卡牌到方案","批量改奖励与数值"})popup.AddItem(t);
-        popup.IdPressed+=id=>{switch(id){case 0:UndoDelete();break;case 1:ConfirmBatchDelete();break;case 2:ShowSelectedCardTransfer();break;case 3:ShowBatchEdit();break;}};
-        left.AddChild(_cardCount);left.AddChild(_cards);_cards.SizeFlagsVertical=SizeFlags.ExpandFill;_cards.CustomMinimumSize=new(240,0);
-        left.AddChild(_selectionCount);left.AddChild(_batchBar);Button(_batchBar,"删除",ConfirmBatchDelete);Button(_batchBar,"批量修改",ShowBatchEdit);Button(_batchBar,"复制到方案",ShowSelectedCardTransfer);
-        _batchMode.Toggled+=v=>{_cards.SelectMode=v?ItemList.SelectModeEnum.Multi:ItemList.SelectModeEnum.Single;_cards.DeselectAll();_batchBar.Visible=v;UpdateSelectionCount();};
+        foreach(var (key,label) in new[]{("Any","全部"),("Attack","攻"),("Skill","技"),("Power","能")}){
+            var button=new Button{Text=label,ToggleMode=true,ButtonPressed=key==_typeFilter};
+            _typeButtons.Add(key,button);
+            types.AddChild(button);
+            button.Pressed+=()=>{
+                if(!Capture()){button.SetPressedNoSignal(key==_typeFilter);return;}
+                SetTypeFilter(key);
+                RefreshCards();
+            };
+        }
+        var tools=new HFlowContainer();left.AddChild(tools);Button(tools,"+ 新增",AddCard);_deleteButton=Button(tools,"删除",DeleteCard);tools.AddChild(_batchMode);
+        var copies=new HBoxContainer();left.AddChild(copies);
+        Button(copies,"复制到本方案",CopyCard).TooltipText="在本方案草稿中创建独立副本";
+        Button(copies,"复制到其他方案",ShowSelectedCardTransfer).TooltipText="选择目标底版，合并后保存为新方案";
+        left.AddChild(_batchBar);
+        Button(_batchBar,"全选结果",SelectVisibleCards);Button(_batchBar,"取消选择",()=>{_cards.DeselectAll();UpdateSelectionCount();});
+        Button(_batchBar,"批量修改",ShowBatchEdit);Button(_batchBar,"删除选中",ConfirmBatchDelete);
+        var counts=new HBoxContainer();left.AddChild(counts);_cardCount.SizeFlagsHorizontal=SizeFlags.ExpandFill;counts.AddChild(_cardCount);counts.AddChild(_selectionCount);
+        left.AddChild(_cards);_cards.SizeFlagsVertical=SizeFlags.ExpandFill;_cards.CustomMinimumSize=new(240,0);
+        left.AddChild(_listFeedback);_listFeedback.AddChild(_operationMessage);_undoDelete=Button(_listFeedback,"撤销删除",UndoDelete);
+        _batchMode.Toggled+=v=>{
+            _cards.SelectMode=v?ItemList.SelectModeEnum.Multi:ItemList.SelectModeEnum.Single;
+            _cards.DeselectAll();
+            var row=_visible.FindIndex(c=>c.Id==_selected);
+            if(!v&&row>=0)_cards.Select(row);
+            _batchBar.Visible=v;_deleteButton.Visible=!v;UpdateSelectionCount();
+        };
         _cards.ItemSelected+=Select;_cards.MultiSelected+=(index,selected)=>{if(selected)Select(index);UpdateSelectionCount();};
         _search.TextChanged+=_=>{if(!_building&&Capture())RefreshCards();};_search.TextSubmitted+=_=>{if(_visible.Count>0){_cards.Select(0);Select(0);_cards.GrabFocus();}};
         _poolFilter.ItemSelected+=_=>{if(Capture())RefreshCards();};
         var middle=new VBoxContainer{SizeFlagsHorizontal=SizeFlags.ExpandFill};_workColumns.AddChild(middle);
         var summary=new HBoxContainer();middle.AddChild(summary);_compactSummary.SizeFlagsHorizontal=SizeFlags.ExpandFill;summary.AddChild(_compactSummary);summary.AddChild(_drawerButton);_drawerButton.Pressed+=()=>{_drawerOpen=!_drawerOpen;LayoutPreview();};
+        middle.AddChild(_compactDescription);
         var navigation=new HFlowContainer();middle.AddChild(navigation);
-        foreach(var key in new[]{"基础","费用","关键词","动作"})Button(navigation,key,()=>{var match=_sections.FirstOrDefault(p=>p.Value.Text.Contains(key));if(match.Value!=null){match.Value.ButtonPressed=true;_editScroll.EnsureControlVisible(match.Value);}});
+        BuildSectionNavigation(navigation);
         Button(navigation,"+ 添加效果",ShowModuleChooser);
         middle.AddChild(_issue);_issue.Modulate=new("#E85A5C");_issue.Pressed+=FocusIssue;
         middle.AddChild(_editScroll);_editScroll.AddChild(_details);_details.SizeFlagsHorizontal=SizeFlags.ExpandFill;
+        _details.AddThemeConstantOverride("separation",16);
         BuildLivePreview();_workColumns.AddChild(_previewPanel);
         _status.MaxLinesVisible=2;_status.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;layout.AddChild(_status);
         AddChild(_toast);_toast.AddThemeStyleboxOverride("normal",new StyleBoxFlat{BgColor=new("#182E18"),ContentMarginLeft=10,ContentMarginRight=10,ContentMarginTop=6,ContentMarginBottom=6});_toast.ZIndex=11;_toast.AddThemeColorOverride("font_color",new("#52C44B"));
@@ -83,13 +106,6 @@ internal sealed partial class ModularEditorOverlay
         var note=new Label{Text="非战斗预览 · 动态值以战斗为准",TooltipText="工坊不模拟手牌、敌人血量等实际战斗条件。"};note.AddThemeFontSizeOverride("font_size",13);box.AddChild(note);
         var restore=new HBoxContainer();box.AddChild(restore);Button(restore,"撤销此牌修改",RestoreCard);Button(restore,"从底版恢复",RestoreFromBase);
     }
-    private void Section(string title)
-    {
-        var panel=new PanelContainer();_details.AddChild(panel);var column=new VBoxContainer();panel.AddChild(column);
-        var toggle=new Button{Text="▾ "+title,ToggleMode=true,ButtonPressed=true,Alignment=HorizontalAlignment.Left};column.AddChild(toggle);
-        _section=new VBoxContainer();column.AddChild(_section);var content=_section;_sections[content]=toggle;
-        toggle.Toggled+=v=>{content.Visible=v;toggle.Text=(v?"▾ ":"▸ ")+title;};
-    }
     private void BindEditingSignals(Node parent)
     {
         foreach(var node in parent.GetChildren()){
@@ -103,20 +119,32 @@ internal sealed partial class ModularEditorOverlay
     private void Edited(){if(_building)return;_inputChanged=true;QueuePreview();}
     private void QueuePreview(){_pendingPreview=true;_debounce=.15;}
     private void UpdateSelectionCount(){_selectionCount.Text=_batchMode.ButtonPressed?$"已选 {_cards.GetSelectedItems().Length} 张":"";}
+    private void CardOperation(string message,string detail="")
+    {
+        _operationMessage.Text=message;_operationMessage.TooltipText=message+detail;
+        _undoDelete.Visible=_deleted.Count>0;_listFeedback.Visible=true;
+        _toast.Hide();_status.Text=message+detail;
+    }
+    private void SetTypeFilter(string key)
+    {
+        _typeButtons[_typeFilter].SetPressedNoSignal(false);
+        _typeFilter=key;
+        _typeButtons[key].SetPressedNoSignal(true);
+    }
     private void UpdateWorkshop(double delta)
     {
         WorkshopUi.Fit(this);LayoutPreview();
         if(_pendingPreview && (_debounce-=delta)<=0){_pendingPreview=false;RefreshLivePreview();}
         _dirtyLabel.Text=HasUnsavedChanges?"● 未保存":"已保存";_dirtyLabel.Modulate=new(HasUnsavedChanges?"#E6A23C":"#AAA18F");
-        if(_lastStatus!=_status.Text){_lastStatus=_status.Text;_status.TooltipText=_status.Text;if(_lastStatus.StartsWith("已")||_lastStatus.StartsWith("方案已")){_toast.Text=_lastStatus.Split('\n')[0];if(_toast.Text.Length>42)_toast.Text=_toast.Text[..42]+"…";_toast.Visible=true;_toastTime=3;}}
+        if(_lastStatus!=_status.Text){_lastStatus=_status.Text;_status.TooltipText=_status.Text;if(_lastStatus!=_operationMessage.TooltipText&&(_lastStatus.StartsWith("已")||_lastStatus.StartsWith("方案已"))){_toast.Text=_lastStatus.Split('\n')[0];if(_toast.Text.Length>42)_toast.Text=_toast.Text[..42]+"…";_toast.Visible=true;_toastTime=3;}}
         if(_toast.Visible){_toastTime-=delta;_toast.Position=new(Math.Max(20,Size.X-Math.Min(_toast.GetMinimumSize().X,Size.X-40)-24),Size.Y-62);if(_toastTime<=0)_toast.Hide();}
     }
     private void LayoutPreview()
     {
-        bool wide=Size.X>=1500;_wide=wide;_drawerButton.Visible=!wide;
-        if(_previewCollapse!=null)_previewCollapse.Visible=!wide;
-        if(wide){if(_previewPanel.GetParent()!=_workColumns)_previewPanel.Reparent(_workColumns);_previewPanel.CustomMinimumSize=new(340,0);_previewPanel.Show();}
-        else{if(_previewPanel.GetParent()!=this)_previewPanel.Reparent(this);_previewPanel.ZIndex=10;_previewPanel.CustomMinimumSize=new(320,0);_previewPanel.Position=new(Math.Max(20,Size.X-350),112);_previewPanel.Size=new(320,Math.Max(380,Size.Y-140));_previewPanel.Visible=_drawerOpen;}
+        _wide=Size.X>=1500;_drawerButton.Visible=!_wide;_compactDescription.Visible=!_wide&&_selected!=null;
+        _drawerButton.Text=_drawerOpen?"收起卡面":"看卡面";
+        if(_previewCollapse!=null)_previewCollapse.Visible=!_wide;
+        _previewPanel.CustomMinimumSize=new(_wide?340:300,0);_previewPanel.Visible=_wide||_drawerOpen;
     }
     public override void _UnhandledKeyInput(InputEvent e)
     {
@@ -161,20 +189,23 @@ internal sealed partial class ModularEditorOverlay
     private void FocusIssue()
     {
         if(_issueControl==null||!GodotObject.IsInstanceValid(_issueControl))return;
-        foreach(var (content,toggle) in _sections)if(content.IsAncestorOf(_issueControl))toggle.ButtonPressed=true;
+        foreach(var section in _sections.Values)if(section.Body.IsAncestorOf(_issueControl))section.Header.ButtonPressed=true;
         for(Node? p=_issueControl.GetParent();p!=null&&p!=_details;p=p.GetParent())if(p is Control c)c.Show();
-        _issueControl.GrabFocus();_editScroll.EnsureControlVisible(_issueControl);
+        _issueControl.GrabFocus();RevealAfterLayout(_issueControl);
     }
     private void RefreshLivePreview()
     {
         if(_building)return;
         _draftDirty=ConfigurationJson.Write(_draft)!=_savedJson;
-        if(_selected==null){_liveCard.Hide();_compactSummary.Text="请选择或新增一张卡牌";_issue.Hide();return;}
+        if(_selected==null){_liveCard.Hide();_compactDescription.Text="";_compactSummary.Text="请选择或新增一张卡牌";_issue.Hide();return;}
         if(!ValidateEditorInputs()||!Capture()){if(!_issue.Visible)ShowIssue(_status.Text);_previewInfo.Text="当前输入有误，显示上次有效预览。";return;}
         try{
-            var card=_draft.Cards.Single(c=>c.Id==_selected);var errors=FoolPrototypeCatalog.Modules.Registry.Validate(new(){Cards=[card]});
+            var card=_draft.Cards.Single(c=>c.Id==_selected);UpdateSectionSummaries(card);var errors=FoolPrototypeCatalog.Modules.Registry.Validate(new(){Cards=[card]});
             if(errors.Count>0)throw new InvalidDataException(string.Join("\n",errors));
             int level=(int)Math.Min(_previewLevel.Value,card.MaximumUpgradeLevel??int.MaxValue);_liveCard.ShowCard(card,level);_liveCard.Show();
+            var rules=PlainWorkshopText(_liveCard.CardView!.Model!.GetDescriptionForPile(MegaCrit.Sts2.Core.Entities.Cards.PileType.None));
+            _compactDescription.Text=rules.ReplaceLineEndings(" ");_compactDescription.TooltipText=rules;
+            UpdateEffectComparisons(card);
             var art=card.Artwork?.Asset is {} asset?CardArtStore.Texture(asset)==null?"缺图，使用默认图":"自定义卡图":card.Artwork?.NativeCard!=null?"复用卡图":"默认卡图";
             _previewInfo.Text=art+"\n费用 "+(card.XCost?"X":card.Cost.At(level).ToString())+" · 星能 "+(card.StarXCost?"X":card.StarCost?.At(level).ToString()??"无")+"\n奖励池 "+(card.RewardEligible!=false?"开启":"关闭")+" · 初始 "+(card.StartingCopies?.ToString()??"沿用原牌");
             _compactSummary.Text=card.Name+$" · 预览 +{level} · "+(card.KeywordsAt(level).Contains("Unplayable")?"不能打出":"费用 "+(card.XCost?"X":card.Cost.At(level).ToString()));

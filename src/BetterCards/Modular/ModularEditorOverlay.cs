@@ -36,11 +36,10 @@ internal sealed partial class ModularEditorOverlay:Control
     private CheckBox _hasStars=null!,_starX=null!;
     private LineEdit _starMin=null!,_starMax=null!;
     private static readonly Dictionary<string,string> ModuleSamples=new();
-    private readonly ItemList _modulePicker=new(){SizeFlagsHorizontal=SizeFlags.ExpandFill,CustomMinimumSize=new Vector2(0,178)}; 
-    private static readonly Dictionary<string,string> ModuleSearchText=new();
+    private readonly Tree _modulePicker=new(){SizeFlagsHorizontal=SizeFlags.ExpandFill,HideRoot=true,HideFolding=true,ScrollHorizontalEnabled=false};
     private readonly List<(SpinBox Level,OptionButton Keyword,CheckBox Add)> _keywordChanges=[];
-    private sealed record NumberRow(SpinBox Base,SpinBox Growth,LineEdit Minimum,LineEdit Maximum);
-    private sealed record EffectRow(EffectDefinition Original,SpinBox From,LineEdit Through,OptionButton Target,Dictionary<string,NumberRow> Numbers);
+    private sealed record NumberRow(SpinBox Base,SpinBox Growth,LineEdit Minimum,LineEdit Maximum,Label Comparison);
+    private sealed record EffectRow(EffectDefinition Original,SpinBox From,LineEdit Through,OptionButton Target,Dictionary<string,NumberRow> Numbers,Label Caption);
     private static readonly string[] Keywords=["Exhaust","Retain","Ethereal","Innate","Unplayable","Sly","Eternal"];
     private static readonly string[] KeywordLabels=["消耗","保留","虚无","固有","不能打出","狡黠","永恒"];
     private static readonly string[] Pools=["Fool","Ironclad","Silent","Regent","Necrobinder","Defect","Colorless","Curse","Status","Token","Event"];
@@ -88,9 +87,9 @@ internal sealed partial class ModularEditorOverlay:Control
         }
         parent.AddChild(row);
     }
-    private void RefreshCards()
+    private void RefreshCards(IReadOnlySet<string>? selectedIds=null)
     {
-        if(Selected(_poolFilter)!="Any" && !_draft.Cards.Any(c=>c.RewardPool==Selected(_poolFilter)))_poolFilter.Select(0);
+        if(selectedIds==null && _batchMode.ButtonPressed)selectedIds=SelectedCardIds();
         _visible.Clear();_cards.Clear();
         var terms=SearchTerms(_search.Text);
         var pool=Selected(_poolFilter);
@@ -109,11 +108,20 @@ internal sealed partial class ModularEditorOverlay:Control
             }
             if(Matches(entry.Search,terms))results.Add((card,entry.Title));
         }
+        var duplicateNames=results.GroupBy(entry=>entry.Title).Where(group=>group.Count()>1).Select(group=>group.Key).ToHashSet();
+        bool firstSelection=true;
         foreach(var (card,title) in results.OrderByDescending(x=>x.Title.Equals(_search.Text.Trim(),StringComparison.OrdinalIgnoreCase)).ThenBy(x=>x.Title,StringComparer.CurrentCulture)){
-            _visible.Add(card);int i=_cards.AddItem("["+TypeBadge(card.CardType)+"] "+title,TypeIcon(card.CardType));_cards.SetItemTooltip(i,title+"\n"+card.Id);_cards.SetItemCustomFgColor(i,new Color("#E8D8B6"));
-            if(card.Id==_selected)_cards.Select(i);
+            var poolIndex=Array.IndexOf(Pools,card.RewardPool);
+            var role=poolIndex>=0?PoolLabels[poolIndex]:card.RewardPool;
+            var label=duplicateNames.Contains(title)?title+" · "+role:title;
+            _visible.Add(card);int i=_cards.AddItem("["+TypeBadge(card.CardType)+"] "+label,TypeIcon(card.CardType));_cards.SetItemTooltip(i,title+" · "+role+"\n"+card.Id);_cards.SetItemCustomFgColor(i,new Color("#E8D8B6"));
+            if(selectedIds?.Contains(card.Id) ?? card.Id==_selected){
+                _cards.Select(i,firstSelection);
+                firstSelection=false;
+            }
         }
         _cardCount.Text=_visible.Count==0?"没有匹配的卡牌":$"{_visible.Count} 张卡牌";
+        UpdateSelectionCount();
     }
     internal static string[] SearchTerms(string query)=>query.Split((char[]?)null,StringSplitOptions.RemoveEmptyEntries);
     internal static bool Matches(string text,string[] terms)=>terms.All(term=>text.Contains(term,StringComparison.OrdinalIgnoreCase));
@@ -177,38 +185,43 @@ internal sealed partial class ModularEditorOverlay:Control
     private void Render()
     {
 
-        _building=true;_section=null;_sections.Clear();
+        _building=true;_section=null;_sections.Clear();UpdateSectionNavigation();
         foreach(var node in _details.GetChildren()){_details.RemoveChild(node);node.QueueFree();}
         _rows.Clear();_keywords.Clear();_tags.Clear();_keywordChanges.Clear();
-        if(_selected==null){_details.AddChild(new Label{Text="当前方案还没有卡牌。"});Button(_details,"+ 新增第一张卡牌",AddCard);_building=false;QueuePreview();return;}
+        if(_selected==null){
+            _details.AddChild(new Label{Text=_draft.Cards.Count==0?"当前方案还没有卡牌。":"请选择或新增一张卡牌。"});
+            Button(_details,"+ 新增卡牌",AddCard);
+            if(_deleteButton!=null)_deleteButton.Disabled=true;
+            _building=false;QueuePreview();return;
+        }
         var card=_draft.Cards.Single(c=>c.Id==_selected);
         _cardIndex.Remove(card.Id);
         var editing=new Label{Text="正在编辑： "+Title(card),AutowrapMode=TextServer.AutowrapMode.WordSmart};
         editing.AddThemeFontSizeOverride("font_size",22);_details.AddChild(editing);
-        Section("基础信息与奖励");
+        StartSection(EditorSection.Basic);
         _name=new(){Text=card.Name,SizeFlagsHorizontal=SizeFlags.ExpandFill};Row("名称",_name);
         _type=Options(["Attack","Skill","Power","Status","Curse","Quest"],card.CardType,["攻击","技能","能力","状态","诅咒","任务"]);
         _rarity=Options(["Basic","Common","Uncommon","Rare","Ancient","Event","Token","Status","Curse","Quest"],card.Rarity,["基础","普通","罕见","稀有","先古","事件","衍生","状态","诅咒","任务"]);Row("类型 / 稀有度",_type,_rarity);
         _visual=Options(Pools,card.VisualPool,PoolLabels);_reward=Options(Pools,card.RewardPool,PoolLabels);Row("卡面颜色 / 牌池",_visual,_reward);
         _rewardEligible=new(){Text="加入奖励池",ButtonPressed=card.RewardEligible!=false};
         _startingCopies=new(){Text=card.StartingCopies?.ToString(CultureInfo.InvariantCulture)??"",PlaceholderText="留空沿用原牌，新牌默认 0 张"};Row("奖励池 / 初始牌组张数",_rewardEligible,_startingCopies);
-        Section("费用与升级");
+        StartSection(EditorSection.Cost);
         _cost=Number(card.Cost.Base,-1,99);_costGrowth=Number(card.Cost.PerLevel,-99,99);_x=new(){Text="X 费用",ButtonPressed=card.XCost};Row("能量费用 / 每级变化",_cost,_costGrowth,_x);
         _costMin=new(){Text=card.Cost.Minimum?.ToString(CultureInfo.InvariantCulture)??"",PlaceholderText="可留空"};_costMax=new(){Text=card.Cost.Maximum?.ToString(CultureInfo.InvariantCulture)??"",PlaceholderText="可留空"};Row("能量费用下限 / 上限",_costMin,_costMax);
         _hasStars=new(){Text="启用星能消耗",ButtonPressed=card.StarCost!=null};_stars=Number(card.StarCost?.Base??0,0,999);_starGrowth=Number(card.StarCost?.PerLevel??0,-999,999);_starX=new(){Text="X 星能",ButtonPressed=card.StarXCost};Row("星能 / 每级变化",_hasStars,_stars,_starGrowth,_starX);
         _starMin=new(){Text=card.StarCost?.Minimum?.ToString(CultureInfo.InvariantCulture)??"",PlaceholderText="可留空"};_starMax=new(){Text=card.StarCost?.Maximum?.ToString(CultureInfo.InvariantCulture)??"",PlaceholderText="可留空"};Row("星能下限 / 上限",_starMin,_starMax);
         _cap=Number(card.MaximumUpgradeLevel??1,0,int.MaxValue);_unlimited=new(){Text="不限升级次数",TooltipText="上下限留空时，升级至该效果允许的极限值后自动停止变化。",ButtonPressed=card.MaximumUpgradeLevel==null};Row("升级上限",_cap,_unlimited);
-        Section("关键词与标签");
+        StartSection(EditorSection.Keywords);
         var keywordRow=new HFlowContainer{SizeFlagsHorizontal=SizeFlags.ExpandFill};for(var i=0;i<Keywords.Length;i++){var box=new CheckBox{Text=KeywordLabels[i],ButtonPressed=card.Keywords.Contains(Keywords[i])};_keywords[Keywords[i]]=box;keywordRow.AddChild(box);}Row("关键词",keywordRow);
         var tagRow=new HFlowContainer{SizeFlagsHorizontal=SizeFlags.ExpandFill};foreach(var tag in new[]{"Wah","Cho","Ki","Shoot","Strike","Defend","Minion","OstyAttack","Shiv"}){var box=new CheckBox{Text=tag switch{"Wah"=>"哇","Cho"=>"啾","Ki"=>"叽","Shoot"=>"射击","Strike"=>"打击","Defend"=>"防御","Minion"=>"仆从","OstyAttack"=>"奥斯提攻击","Shiv"=>"小刀",_=>tag},ButtonPressed=card.Tags.Contains(tag)};_tags[tag]=box;tagRow.AddChild(box);}Row("旋律 / 卡牌标签",tagRow);
         foreach(var change in card.KeywordChanges){var level=Number(change.FromLevel,0);var keyword=Options(Keywords,change.Keyword,KeywordLabels);var add=new CheckBox{Text="勾选＝添加，取消＝移除",ButtonPressed=change.Add};_keywordChanges.Add((level,keyword,add));Row("从此升级次数起",level,keyword,add);var changeIndex=_keywordChanges.Count-1;Button(_section!,"删除此条变化",()=>{if(Capture()){_draft.Cards.Single(c=>c.Id==_selected).KeywordChanges.RemoveAt(changeIndex);Render();}});}
         Button(_section!,"+ 添加升级关键词变化",()=>{if(Capture()){var c=_draft.Cards.Single(c=>c.Id==_selected);c.KeywordChanges.Add(new(1,"Exhaust",true));Render();}});
-        Section("动作与被动效果");
+        StartSection(EditorSection.Effects);
         Button(_section!,"+ 添加效果",ShowModuleChooser);
         for(var i=0;i<card.Effects.Count;i++)RenderEffect(card.Effects[i],i);
         _previewLevel.MaxValue=card.MaximumUpgradeLevel??int.MaxValue;
         if(_deleteButton!=null){var reason=CardDependencies.DeletionReason(_draft,card);_deleteButton.Disabled=reason!=null;_deleteButton.TooltipText=reason??"删除当前卡牌";}
-        _section=null;BindEditingSignals(_details);_building=false;QueuePreview();
+        UpdateSectionSummaries(card);UpdateEffectComparisons(card);_section=null;BindEditingSignals(_details);_building=false;QueuePreview();
     }
     private void RenderEffect(EffectDefinition effect,int index)
     {
@@ -220,54 +233,114 @@ internal sealed partial class ModularEditorOverlay:Control
         Button(actions,"上移",()=>Move(-1));Button(actions,"下移",()=>Move(1));Button(actions,"移除",()=>{if(Capture()){_draft.Cards.Single(c=>c.Id==_selected).Effects.RemoveAt(index);Render();}});
         var from=Number(effect.FromLevel,0);var through=new LineEdit{Text=effect.ThroughLevel?.ToString()??"",PlaceholderText="不限截止（一直生效）"};
         var targets=spec.Targets.OrderBy(x=>(int)x).Select(x=>x.ToString()).ToArray();
-        var target=Options(targets,effect.Target.ToString(),targets.Select(t=>t switch{"Self"=>"自身","SelectedEnemy"=>"指定敌人","AllEnemies"=>"所有敌人","RandomEnemy"=>"随机敌人","SelectedAlly"=>"指定队友","AllAllies"=>"所有队友",_=>t}).ToArray());
-        var options=new HFlowContainer();box.AddChild(options);options.AddChild(new Label{Text=effect.Timing==EffectTiming.CardRule?"被动规则 · 生效等级":"打出触发 · 生效等级"});options.AddChild(from);options.AddChild(through);options.AddChild(target);
+        var target=Options(targets,effect.Target.ToString(),targets.Select(t=>TargetLabel(Enum.Parse<EffectTarget>(t))).ToArray());
+        var options=new HFlowContainer();box.AddChild(options);options.AddChild(new Label{Text=TimingLabel(effect.Timing)+" · 生效等级"});options.AddChild(from);options.AddChild(through);options.AddChild(target);
         var numbers=new Dictionary<string,NumberRow>();
+        _rows.Add(new(effect,from,through,target,numbers,title));
+        if(spec.Parameters.Count==0)return;
+        var table=new GridContainer{Name="EffectParameters",Columns=4};var limits=new GridContainer{Columns=3};
+        table.AddThemeConstantOverride("h_separation",14);box.AddChild(table);
+        foreach(var heading in new[]{"参数","基础值","每次升级","+0 → +1"})table.AddChild(new Label{Text=heading});
+        var toggle=new Button{Text="高级设置 · 参数上下限",ToggleMode=true,Alignment=HorizontalAlignment.Left};
+        box.AddChild(toggle);box.AddChild(limits);
+        limits.Visible=effect.Numbers.Values.Any(n=>n.Minimum!=null||n.Maximum!=null);
+        toggle.SetPressedNoSignal(limits.Visible);toggle.Toggled+=v=>limits.Visible=v;
+        limits.VisibilityChanged+=()=>toggle.SetPressedNoSignal(limits.Visible);
+        foreach(var heading in new[]{"参数","下限","上限"})limits.AddChild(new Label{Text=heading});
         foreach(var param in spec.Parameters){
             var n=effect.Numbers[param.Name];var scale=param.DisplayScale;
-            var line=new HFlowContainer();box.AddChild(line);
-            line.AddChild(new Label{Text=ParameterLabel(param.Name)+(scale==100?"（百分比）":""),CustomMinimumSize=new(128,0)});
+            var label=EffectParameterLabel(spec,param);
+            table.AddChild(new Label{Text=label});
             var b=Number(n.Base*scale,param.Minimum*scale,param.Maximum*scale);var g=Number(n.PerLevel*scale,-param.Maximum*scale,param.Maximum*scale);
+            b.AccessibilityName=label+"基础值";g.AccessibilityName=label+"每次升级";
             b.SetMeta("display_scale",(double)scale);g.SetMeta("display_scale",(double)scale);
             var min=new LineEdit{Text=(n.Minimum*scale)?.ToString(CultureInfo.InvariantCulture)??"",PlaceholderText="不限",CustomMinimumSize=new(100,0)};
             var max=new LineEdit{Text=(n.Maximum*scale)?.ToString(CultureInfo.InvariantCulture)??"",PlaceholderText="不限",CustomMinimumSize=new(100,0)};
             bool mode=param.Name is "upgradeMode" or "legacy099";
-            line.AddChild(new Label{Text="基值"});line.AddChild(mode?ModeControl(b,false):b);
-            line.AddChild(new Label{Text="每级变化"});line.AddChild(mode?ModeControl(g,true):g);
-            var limits=new HFlowContainer{Visible=n.Minimum!=null||n.Maximum!=null};box.AddChild(limits);
-            var toggle=new Button{Text="上下限 ▾",ToggleMode=true,ButtonPressed=limits.Visible};line.AddChild(toggle);toggle.Toggled+=v=>limits.Visible=v;
-            limits.AddChild(new Label{Text="下限"});limits.AddChild(min);limits.AddChild(new Label{Text="上限"});limits.AddChild(max);
-            numbers[param.Name]=new(b,g,min,max);
+            table.AddChild(mode?ModeControl(b,false):b);table.AddChild(mode?ModeControl(g,true):g);
+            var comparison=new Label();table.AddChild(comparison);
+            limits.AddChild(new Label{Text=label});limits.AddChild(min);limits.AddChild(max);
+            numbers[param.Name]=new(b,g,min,max,comparison);
         }
-        _rows.Add(new(effect,from,through,target,numbers));
+    }
+    private static string EffectParameterLabel(TemplateSpec spec,NumberParameter p)
+    {
+        var label=p.Name switch{
+            "hits"=>"次数",
+            "amount" when ModularPresentation.IsDamage(spec.Id)||spec.Id=="RolePower.GodByrdPower"=>"伤害",
+            "amount" when ModularPresentation.IsBlock(spec.Id)=>"格挡",
+            "amount" when spec.Id=="RolePower.ReboundPower"=>"回置张数",
+            "amount" when spec.Id=="RolePower.HelloWorldPower"=>"生成张数",
+            "amount" when FoolPowerTemplates.PowerTypes.ContainsKey(spec.Id)=>"状态数值",
+            _=>ParameterLabel(p.Name)};
+        return p.DisplayScale==100?label+"（%）":label;
+    }
+    private void UpdateEffectComparisons(ModularCardDefinition card)
+    {
+        for(var i=0;i<_rows.Count;i++){
+            var row=_rows[i];var effect=card.Effects[i];var spec=FoolPrototypeCatalog.Modules.Registry.Get(effect.Template);
+            row.Caption.Text=$"{i+1}. "+PlainWorkshopText(ModularPresentation.LocalizeDescription(spec.Describe(effect,0)));
+            foreach(var p in spec.Parameters){
+                string Display(int level){
+                    if(level>card.MaximumUpgradeLevel||!effect.ActiveAt(level))return "—";
+                    var amount=effect.Numbers[p.Name].At(level)*p.DisplayScale;
+                    if(p.Name is "legacy099" or "upgradeMode")return amount>0?"启用":"关闭";
+                    return amount.ToString("0.############################",CultureInfo.InvariantCulture)+(p.DisplayScale==100?"%":"");
+                }
+                row.Numbers[p.Name].Comparison.Text=Display(0)+" → "+Display(1);
+            }
+        }
     }
     private static string ParameterLabel(string name)=>name switch{"legacy099"=>"启用 0.99 旧版规则","Combats"=>"移除前战斗数","ChokingDamage"=>"紧勒伤害","ViolenceHits"=>"暴力攻击次数","EnergizedEnergy"=>"活力能量","WisdomCards"=>"智慧抽牌数","SappingWeak"=>"虚弱层数","SappingVulnerable"=>"易伤层数","ExpertiseStrength"=>"力量","ExpertiseDexterity"=>"敏捷","CuriousReduction"=>"能力牌减费","amount"=>"数值","hits" or "HitCount" or "Repeat"=>"次数","count" or "Cards"=>"张数 / 数量","power" or "Power"=>"状态层数","fatalAmount"=>"击杀后伤害","perCard"=>"每张牌加成","perMelody"=>"每种旋律加成","energy" or "Energy"=>"能量","growth" or "Increase"=>"成长量","sadness"=>"悲伤数量","multiplier"=>"倍率","upgrade" or "upgraded"=>"升级数量","upgradeMode"=>"升级效果","Damage"=>"伤害","Block"=>"格挡","OstyDamage"=>"奥斯提伤害","Summon"=>"召唤量","Forge"=>"铸剑量","Stars"=>"星能","HpLoss"=>"失去生命","Heal"=>"治疗","CalculationBase"=>"计算基数","CalculationExtra"=>"每单位计算量","Discard"=>"丢弃张数","PutBack"=>"放回张数","StrengthPerVulnerable"=>"每层易伤获得力量",_=>ModularPresentation.PowerNames.GetValueOrDefault(name,name)};
     private void Preview()=>RefreshLivePreview();
-    private void FocusCard(string? id)
+    private HashSet<string> SelectedCardIds() =>
+        _cards.GetSelectedItems().Where(i=>i>=0 && i<_visible.Count).Select(i=>_visible[i].Id).ToHashSet();
+    private HashSet<string> CardsToCopy()=>_batchMode.ButtonPressed?SelectedCardIds():_selected==null?[]:[_selected];
+
+    private void FocusCard(string? id)=>FocusCards(id==null?[]:[id]);
+
+    private void FocusCards(IReadOnlyList<string> ids)
     {
-        _building=true;_selected=id;_typeFilter="Any";_search.Text="";_poolFilter.Select(0);_building=false;RefreshCards();
-        var index=_visible.FindIndex(c=>c.Id==id);if(index>=0)_cards.Select(index);Render();RefreshScope();
+        _selected=ids.FirstOrDefault();
+        RefreshCards(ids.ToHashSet());
+        var selectedRows=_cards.GetSelectedItems();
+        if(selectedRows.Length>0){
+            var first=selectedRows[0];
+            _selected=_visible[first].Id;
+            _cards.EnsureCurrentIsVisible();
+        }
+        Render();RefreshScope();
     }
     private void AddCard()
     {
         if(!Capture())return;var pool=Selected(_poolFilter);if(pool=="Any")pool=_draft.Cards.FirstOrDefault(c=>c.Id==_selected)?.RewardPool??"Colorless";
-        var card=CustomCards.New(pool);_draft.Cards.Add(card);FocusCard(card.Id);_status.Text="已新增独立卡牌。请添加效果并设置奖励池与初始牌组张数，保存方案后将在新局生效。";
+        var card=CustomCards.New(pool);
+        if(_typeFilter!="Any")card=card with{CardType=_typeFilter};
+        _draft.Cards.Add(card);FocusCard(card.Id);
+        _status.Text=_cards.GetSelectedItems().Length==0?"已新增卡牌，可在右侧编辑。当前筛选未匹配这张牌。":"已新增独立卡牌，可在右侧编辑。";
     }
     private void CopyCard()
     {
-        if(_selected==null||!Capture())return;var copy=CustomCards.Copy(_draft.Cards.Single(c=>c.Id==_selected));_draft.Cards.Add(copy);FocusCard(copy.Id);_status.Text="已复制为独立新牌，修改它不会影响原牌（初始牌组张数默认为 0）。";
+        if(!Capture())return;
+        var ids=CardsToCopy();
+        if(ids.Count==0){CardOperation("请先选中要复制的卡牌。");return;}
+        var copies=_draft.Cards.Where(card=>ids.Contains(card.Id)).Select(CustomCards.Copy).ToList();
+        _draft.Cards.AddRange(copies);
+        FocusCards(copies.Select(card=>card.Id).ToArray());
+        var hidden=copies.Count-_cards.GetSelectedItems().Length;
+        CardOperation($"已复制 {copies.Count} 张到「{ModularRuntime.SelectedProfileName}」草稿。","副本的初始牌组张数为 0。"+(hidden>0?$"有 {hidden} 张副本未匹配当前筛选。":""));
     }
     private void DeleteCard()
     {
         if(_selected==null||!Capture())return;DeleteCards(new HashSet<string>{_selected});
     }
     private void UndoDelete()
-    {if(_deleted.Count==0||!Capture())return;var deleted=_deleted;_deleted=[];foreach(var (index,card) in deleted)if(!_draft.Cards.Any(c=>c.Id==card.Id))_draft.Cards.Insert(Math.Min(index,_draft.Cards.Count),card);FocusCard(deleted[0].Card.Id);_status.Text=$"已撤销删除，恢复 {deleted.Count} 张卡牌至草稿。";}
+    {if(_deleted.Count==0||!Capture())return;var deleted=_deleted;_deleted=[];foreach(var (index,card) in deleted)if(!_draft.Cards.Any(c=>c.Id==card.Id))_draft.Cards.Insert(Math.Min(index,_draft.Cards.Count),card);FocusCard(deleted[0].Card.Id);CardOperation($"已撤销删除，恢复 {deleted.Count} 张卡牌。");}
     private void SelectVisibleCards()
-    {if(!Capture())return;_batchMode.ButtonPressed=true;for(int i=0;i<_cards.ItemCount;i++)_cards.Select(i,false);_status.Text=$"已全选当前筛选结果（共 {_cards.ItemCount} 张卡牌）。";}
+    {if(!Capture())return;_batchMode.ButtonPressed=true;for(int i=0;i<_cards.ItemCount;i++)_cards.Select(i,false);UpdateSelectionCount();_status.Text=$"已全选当前筛选结果（共 {_cards.ItemCount} 张卡牌）。";}
     private void ConfirmBatchDelete()
     {
-        if(!Capture())return;var ids=_cards.GetSelectedItems().Where(i=>i>=0&&i<_visible.Count).Select(i=>_visible[i].Id).ToHashSet();
+        if(!Capture())return;var ids=SelectedCardIds();
         if(ids.Count==0){_status.Text="请先勾选「批量选择」并选中卡牌，或点击「全选结果」。";return;}
         var protectedCards=_draft.Cards.Where(c=>ids.Contains(c.Id)&&CardDependencies.DeletionReason(_draft,c)!=null).ToArray();
         ids.ExceptWith(protectedCards.Select(c=>c.Id));
@@ -279,9 +352,12 @@ internal sealed partial class ModularEditorOverlay:Control
     }
     internal void DeleteCards(IReadOnlySet<string> ids)
     {
-        _deleted=_draft.Cards.Select((c,i)=>(Index:i,Card:c)).Where(p=>ids.Contains(p.Card.Id)&&CardDependencies.DeletionReason(_draft,p.Card)==null).ToList();
-        if(_deleted.Count==0)return;var allowed=_deleted.Select(p=>p.Card.Id).ToHashSet();_draft.Cards.RemoveAll(c=>allowed.Contains(c.Id));_cardIndex.Clear();
-        FocusCard(_draft.Cards.FirstOrDefault()?.Id);_status.Text=$"已从当前草稿移除 {_deleted.Count} 张牌（可撤销）；点击「保存方案」后正式生效。";
+        var deleted=_draft.Cards.Select((c,i)=>(Index:i,Card:c)).Where(p=>ids.Contains(p.Card.Id)&&CardDependencies.DeletionReason(_draft,p.Card)==null).ToList();
+        if(deleted.Count==0)return;_deleted=deleted;var allowed=_deleted.Select(p=>p.Card.Id).ToHashSet();_draft.Cards.RemoveAll(c=>allowed.Contains(c.Id));_cardIndex.Clear();
+        var row=Math.Max(0,_visible.FindIndex(card=>card.Id==_selected));
+        var next=_visible.Skip(row).FirstOrDefault(card=>!allowed.Contains(card.Id))
+            ??_visible.Take(row).LastOrDefault(card=>!allowed.Contains(card.Id));
+        FocusCard(next?.Id);CardOperation($"已从草稿删除 {_deleted.Count} 张牌。","点击「保存方案」后生效。");
     }
     private void RestoreCard()
     {

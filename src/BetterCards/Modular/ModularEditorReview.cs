@@ -25,7 +25,7 @@ internal sealed partial class ModularEditorOverlay
     private void ShowBatchEdit()
     {
         if(!Capture())return;
-        var ids=_cards.GetSelectedItems().Where(i=>i>=0&&i<_visible.Count).Select(i=>_visible[i].Id).ToHashSet();
+        var ids=SelectedCardIds();
         if(ids.Count==0){_status.Text="请先选择要批量修改的卡牌。";return;}
         var dialog=new ConfirmationDialog{Title="批量修改选中卡牌",OkButtonText="应用到草稿",CancelButtonText="取消",DialogHideOnOk=false};AddChild(dialog);
         var body=new VBoxContainer();dialog.AddChild(body);

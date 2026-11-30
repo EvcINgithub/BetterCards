@@ -30,6 +30,8 @@ internal sealed partial class ModularProfilesOverlay
         var body=new VBoxContainer();dialog.AddChild(body);
         body.AddChild(new Label{Text="请粘贴 BC1.（完整方案码）或 BC2.（精简方案码）。导入后会创建新方案，需手动加载。",AutowrapMode=TextServer.AutowrapMode.WordSmart});
         var input=new TextEdit{Name="Code",PlaceholderText="在此粘贴 BC1. 或 BC2. 方案码……",CustomMinimumSize=new Vector2(0,180),SizeFlagsVertical=SizeFlags.ExpandFill,WrapMode=TextEdit.LineWrappingMode.Boundary};
+        input.AutowrapMode=TextServer.AutowrapMode.Arbitrary;
+        WorkshopUi.StyleScrollBar(input.GetVScrollBar());
         var clipboard=DisplayServer.HasFeature(DisplayServer.Feature.Clipboard)?DisplayServer.ClipboardGet():"";
         if(clipboard.Length<=ProfileShareCode.MaximumTextLength&&(clipboard.TrimStart().StartsWith("BC1.",StringComparison.Ordinal)||clipboard.TrimStart().StartsWith("BC2.",StringComparison.Ordinal)))input.Text=clipboard;
         body.AddChild(input);

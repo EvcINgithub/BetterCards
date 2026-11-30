@@ -69,6 +69,7 @@ public partial class EngineSmoke:Node
             AccessTools.Property(typeof(LocManager),"Language").SetValue(loc,"zhs");
             AccessTools.Method(typeof(LocManager),"LoadLocFormatters").Invoke(loc,null);
             AccessTools.Property(typeof(LocManager),"Instance").SetValue(null,loc);
+            if(OS.GetCmdlineUserArgs().Contains("--card-resources")){await CardResourceSmoke.Run(this);GetTree().Quit();return;}
             if(OS.GetCmdlineUserArgs().Contains("--workbench")){await WorkbenchSmoke.Run(this);GetTree().Quit();return;}
             if(OS.GetCmdlineUserArgs().Contains("--card-visuals")){await CardVisualSmoke.Run(this);GetTree().Quit();return;}
             if(OS.GetCmdlineUserArgs().Contains("--extensions")){await ExtensionSmoke.Run(this);GetTree().Quit();return;}
@@ -90,7 +91,7 @@ public partial class EngineSmoke:Node
             if(OS.GetCmdlineUserArgs().Contains("--history-ui")){await HistoryUiSmoke.Run(this);GetTree().Quit();return;}
             if(OS.GetCmdlineUserArgs().Contains("--history-roster")){foreach(var(id,_)in HistoricalProfiles.Read())await RoleCombatSmoke.Run(id,["Ironclad","Silent","Regent","Necrobinder","Defect","Token","Colorless","Event"]);GetTree().Quit();return;}
             if(OS.GetCmdlineUserArgs().Contains("--special099-editing")){await SpecialEditingSmoke.Run();GetTree().Quit();return;}
-            if(OS.GetCmdlineUserArgs().Contains("--special099-full")){await SpecialFullSmoke.Run();GetTree().Quit();return;}
+            if(OS.GetCmdlineUserArgs().Contains("--special099-full")){await SpecialFullSmoke.Run(this);GetTree().Quit();return;}
             if(OS.GetCmdlineUserArgs().Contains("--special099")){await Special099Smoke.Run();GetTree().Quit();return;}
             if(OS.GetCmdlineUserArgs().Contains("--special099-export")){Special099Export.Run();GetTree().Quit();return;}
             if(OS.GetCmdlineUserArgs().Contains("--gameplay099")){await Gameplay099Smoke.Run();GetTree().Quit();return;}

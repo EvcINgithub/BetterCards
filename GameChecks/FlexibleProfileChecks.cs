@@ -13,6 +13,7 @@ static class FlexibleProfileChecks
         var count=0;void Check(bool ok,string why){if(!ok)throw new Exception("Flexible: "+why);count++;}
         void Reject(CardConfiguration c,string why){try{ModularRuntime.ValidateComplete(c);}catch(InvalidDataException){count++;return;}throw new Exception(why);}
         var previous=ModularRuntime.Profiles.SelectedId;
+        var initialHash=ModelIdSerializationCache.Hash;
         var config=ModularRuntime.AllDefaults;
         var strike=config.Cards.Single(c=>c.Replaces=="CARD.STRIKE_SILENT");
         config.Cards.RemoveAll(c=>c.Replaces is "CARD.STRIKE_SILENT" or "CARD.SIDESTEP" or "CARD.NEUTRALIZE" or "CARD.CLAW" or "CARD.DIVINE_SHOT");
@@ -46,6 +47,10 @@ static class FlexibleProfileChecks
         Check(transfer.Configuration.Cards.Any(c=>c.Id==custom.Id)&&ModularRuntime.Profiles.SelectedId==id,"Custom transfer identity/selection");
         var expanded=ModularRuntime.AllDefaults;for(var i=0;i<40;i++)expanded.Cards.Add(CustomCards.Copy(strike));ModularRuntime.ValidateComplete(expanded);
         var many=ModularRuntime.CreateProfile("超过基线",expanded);ModularRuntime.SelectProfile(many);Check(ModularRuntime.Cards.Count==594,"Arbitrary extra cards");
+        ModelIdSerializationCache.ResetForTest();
+        ModelIdSerializationCache.Init();
+        ModelDb.InitIds();
+        Check(ModelIdSerializationCache.Hash==initialHash,"Extra profile instances changed the native handshake hash");
         Check(ModelDb.GetByIdOrNull<CardModel>(ModelId.Deserialize(custom.Id))==null,"Stale custom registry");
         ModularRuntime.SelectProfile(id);Check(ModelDb.GetById<CardModel>(model.Id).Id==model.Id,"Reload custom ID");Wire(false);
         var bad=ModularRuntime.AllDefaults;bad.Cards.Add(bad.Cards[0]);Reject(bad,"Duplicate accepted");

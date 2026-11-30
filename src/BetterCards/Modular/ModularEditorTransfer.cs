@@ -7,14 +7,18 @@ internal sealed partial class ModularEditorOverlay
     private void ShowSelectedCardTransfer()
     {
         if(!Capture())return;
-        var ids=_cards.GetSelectedItems().Where(i=>i>=0&&i<_visible.Count).Select(i=>_visible[i].Id).ToHashSet();
-        if(ids.Count==0){_status.Text="请先勾选「批量选择」并选中卡牌，或点击「全选结果」。";return;}
+        var ids=CardsToCopy();
+        if(ids.Count==0){CardOperation("请先选中要复制的卡牌。");return;}
         var source=ConfigurationJson.Read<CardConfiguration>(ConfigurationJson.Write(_draft));
         var library=ModularRuntime.Profiles;var sourceName=ModularRuntime.SelectedProfileName;
-        var dialog=new ConfirmationDialog{Name="SelectedCardTransfer",Title="复制选中卡牌到新方案",OkButtonText="保存为新方案",CancelButtonText="取消",DialogHideOnOk=false};
-        var body=new VBoxContainer();dialog.AddChild(body);
+        var dialog=new ConfirmationDialog{Name="SelectedCardTransfer",Title="复制选中卡牌到新方案",OkButtonText="确认复制并保存为新方案",CancelButtonText="取消",DialogHideOnOk=false};
+        var scroll=new ScrollContainer{Name="TransferForm",HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled,FollowFocus=true};
+        dialog.AddChild(scroll);
+        WorkshopUi.StyleScrollBar(scroll.GetVScrollBar());
+        var body=new VBoxContainer{SizeFlagsHorizontal=SizeFlags.ExpandFill};
+        scroll.AddChild(body);
         body.AddChild(new Label{Text=$"来源方案：{sourceName} · 已选 {ids.Count} 张（包含当前未保存草稿）\n"+string.Join("、",source.Cards.Where(c=>ids.Contains(c.Id)).Select(Title).Take(6))+(ids.Count>6?"……":""),AutowrapMode=TextServer.AutowrapMode.WordSmart});
-        body.AddChild(new Label{Text="目标基准方案"});var target=new OptionButton{Name="Target"};body.AddChild(target);
+        body.AddChild(new Label{Text="目标基准方案"});var target=new OptionButton{Name="Target",FitToLongestItem=false,ClipText=true};body.AddChild(target);
         foreach(var profile in library.Profiles){target.AddItem(profile.Name);target.SetItemMetadata(target.ItemCount-1,profile.Id);}
         target.Select(Math.Max(0,library.Profiles.FindIndex(p=>p.Id!=library.SelectedId)));
         var mode=new OptionButton{Name="Mode"};mode.AddItem("覆盖同身份卡牌（目标缺少则新增）");mode.AddItem("另存为独立新牌（保留目标原有卡牌）");body.AddChild(mode);
@@ -41,7 +45,7 @@ internal sealed partial class ModularEditorOverlay
         target.ItemSelected+=_=>Preview();mode.ItemSelected+=_=>Preview();
         dialog.Confirmed+=()=>{
             if(transfer==null)return;
-            try{ModularRuntime.CreateProfile(name.Text,transfer.Configuration,description.Text);_status.Text="已保存为新方案「"+name.Text+"」。请前往「配置方案」手动加载。";dialog.QueueFree();}
+            try{ModularRuntime.CreateProfile(name.Text,transfer.Configuration,description.Text);CardOperation($"已复制 {ids.Count} 张到新方案「{name.Text.Trim()}」。","可在「配置方案」中加载。");dialog.QueueFree();}
             catch(Exception ex){preview.Text="未保存："+ex.Message;}
         };
         AddChild(dialog);dialog.Canceled+=()=>dialog.QueueFree();Preview();dialog.PopupCenteredClamped(new Vector2I(900,620),.9f);

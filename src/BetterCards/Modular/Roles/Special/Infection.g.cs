@@ -43,4 +43,4 @@ protected async Task R_Infection_OnTurnEndInHand(PlayerChoiceContext choiceConte
 
 	}
 }
-public sealed class BetterCardsRole_114_Infection():FoolPrototypeCard(RoleCatalog.Card("Infection")) { public override bool HasBuiltInOverlay => true; }
+public sealed class BetterCardsRole_114_Infection():FoolPrototypeCard(RoleCatalog.Card("Infection")) { }

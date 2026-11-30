@@ -40,6 +40,19 @@ internal static class CardArtPresentation
     }
 }
 
+// The game builds OverlayPath from the model ID, including for copied and generated cards.
+[HarmonyPatch(typeof(CardModel),nameof(CardModel.OverlayPath),MethodType.Getter)]
+internal static class ModularOverlayPathPatch
+{
+    [HarmonyPrefix]
+    private static bool Prefix(CardModel __instance,ref string __result)
+    {
+        if(__instance is not FoolPrototypeCard card || card.NativeOverlayPath is not {} path)return true;
+        __result=path;
+        return false;
+    }
+}
+
 [HarmonyPatch]
 internal static class ModularCustomPortraitPatch
 {
