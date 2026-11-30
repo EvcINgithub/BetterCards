@@ -1,0 +1,12 @@
+{
+  "id": "BetterCardsExampleActions",
+  "name": "BetterCards 示例动作包",
+  "author": "BetterCards contributors",
+  "description": "增加余牌打击和弃牌护盾两个可编辑动作，不自动修改任何方案。",
+  "version": "1.0.0",
+  "has_pck": false,
+  "has_dll": true,
+  "min_game_version": "0.114.0",
+  "dependencies": [{ "id": "BetterCards", "min_version": "0.15.0" }],
+  "affects_gameplay": true
+}

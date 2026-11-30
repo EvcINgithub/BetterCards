@@ -1,0 +1,54 @@
+# Build output and local IDE state
+**/bin/
+**/obj/
+**/.godot/
+.vs/
+.idea/
+*.user
+*.suo
+**/__pycache__/
+*.pyc
+
+# Local configuration, dependencies, games and packages
+.env
+.env.*
+!.env.example
+local.props
+NuGet.Config
+**/lib/
+**/package/
+/dist/
+*.dll
+*.pdb
+*.exe
+*.pck
+*.zip
+*.rar
+
+# Personal data, diagnostics and development archives
+*.save
+*.save.backup
+*.log
+/Profiles/
+/CardArt/
+/release-backups/
+/reference/release-backups/
+/reference/checks/
+/reference/099-audit/
+/reference/history-audit/
+/reference/history-source/
+/reference/*
+!/reference/fool-0.113-live-metadata.json
+!/reference/silent-0.99.profile.json
+!/reference/099-source/
+/reference/099-source/*
+!/reference/099-source/cards-099-exact.json
+!/reference/099-source/special-card-ids.json
+/不兼容mod/
+/接受材料/
+/GitHub发布文件审核.md
+/开源整理记录/
+
+# Example profile contains the hash of a particular compiled extension DLL.
+# Generate your own profile after building that extension.
+/examples/BetterCardsExampleActions/example.profile.json

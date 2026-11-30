@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>BetterCards</RootNamespace>
+    <AssemblyName>BetterCards</AssemblyName>
+    <GodotProjectDir>$(MSBuildProjectDirectory)</GodotProjectDir>
+    <GodotDisabledSourceGenerators>GodotPluginsInitializer</GodotDisabledSourceGenerators>
+    <Sts2InstallDir Condition="'$(Sts2InstallDir)' == ''">$(STS2_INSTALL_DIR)</Sts2InstallDir>
+    <Sts2DataDir Condition="'$(Sts2DataDir)' == '' and '$(Sts2InstallDir)' != ''">$(Sts2InstallDir)\data_sts2_windows_x86_64</Sts2DataDir>
+  </PropertyGroup>
+  <ItemGroup Condition="Exists('$(Sts2DataDir)\sts2.dll')">
+    <Reference Include="sts2"><HintPath>$(Sts2DataDir)\sts2.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony"><HintPath>$(Sts2DataDir)\0Harmony.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="GodotSharp"><HintPath>$(Sts2DataDir)\GodotSharp.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Godot.SourceGenerators" Version="4.5.1" PrivateAssets="all" />
+    <EmbeddedResource Include="Modular/Pinyin.txt" LogicalName="BetterCards.Pinyin.txt" />
+    <EmbeddedResource Include="Modular/Profiles099/*.json" LogicalName="BetterCards.Profiles099.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Modular/ProfilesHistory/*.json" LogicalName="BetterCards.ProfilesHistory.%(Filename)%(Extension)" />
+    <None Update="BetterCards.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="RequireGameAssemblies" BeforeTargets="ResolveReferences" Condition="!Exists('$(Sts2DataDir)\sts2.dll')">
+    <Error Text="Set STS2_INSTALL_DIR or Sts2DataDir to the Slay the Spire 2 installation directory." />
+  </Target>
+  <ItemGroup><Compile Include="../../Core/*.cs" Link="Core/%(Filename)%(Extension)" /></ItemGroup>
+</Project>
+
+
+
+

@@ -1,0 +1,17 @@
+{
+  "id": "BetterCards",
+  "name": "BetterCards",
+  "author": "BetterCards contributors",
+  "description": "Fully unlocked modular cards, historical presets, profile composition, local artwork and library backup. Simplified Chinese. Historical multiplayer effects may have known issues.",
+  "version": "0.16.2",
+  "has_pck": false,
+  "has_dll": true,
+  "min_game_version": "0.114.0",
+  "dependencies": [],
+  "affects_gameplay": true
+}
+
+
+
+
+

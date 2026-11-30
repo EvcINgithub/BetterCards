@@ -1,0 +1,1780 @@
+[
+  {
+    "name": "AllIsWell",
+    "cost": 1,
+    "type": "Power",
+    "rarity": "Uncommon",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "AllIsWellPower": 4
+    },
+    "after": {
+      "AllIsWellPower": 5
+    }
+  },
+  {
+    "name": "Anguish",
+    "cost": 1,
+    "type": "Attack",
+    "rarity": "Uncommon",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "CalculationBase": 6,
+      "ExtraDamage": 6,
+      "CalculatedDamage": 6
+    },
+    "after": {
+      "CalculationBase": 7,
+      "ExtraDamage": 7,
+      "CalculatedDamage": 7
+    }
+  },
+  {
+    "name": "Archery",
+    "cost": 1,
+    "type": "Power",
+    "rarity": "Uncommon",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "AimPower": 4
+    },
+    "after": {
+      "AimPower": 5
+    }
+  },
+  {
+    "name": "ArrowStab",
+    "cost": 1,
+    "type": "Attack",
+    "rarity": "Common",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Damage": 9
+    },
+    "after": {
+      "Damage": 12
+    }
+  },
+  {
+    "name": "BlossomShot",
+    "cost": 2,
+    "type": "Attack",
+    "rarity": "Uncommon",
+    "tags": [
+      "Shoot"
+    ],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Damage": 11
+    },
+    "after": {
+      "Damage": 14
+    }
+  },
+  {
+    "name": "BlotOutTheSky",
+    "cost": 1,
+    "type": "Skill",
+    "rarity": "Uncommon",
+    "tags": [],
+    "keywords": [
+      "Exhaust"
+    ],
+    "keywordsUpgraded": [
+      "Exhaust"
+    ],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {},
+    "after": {}
+  },
+  {
+    "name": "Bounce",
+    "cost": 1,
+    "type": "Skill",
+    "rarity": "Rare",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "StretchPower": 10
+    },
+    "after": {
+      "StretchPower": 13
+    }
+  },
+  {
+    "name": "BowSmack",
+    "cost": 1,
+    "type": "Attack",
+    "rarity": "Common",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Damage": 8,
+      "Energy": 1
+    },
+    "after": {
+      "Damage": 11,
+      "Energy": 1
+    }
+  },
+  {
+    "name": "Brace",
+    "cost": 0,
+    "type": "Skill",
+    "rarity": "Uncommon",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "AimPower": 8
+    },
+    "after": {
+      "AimPower": 11
+    }
+  },
+  {
+    "name": "BrightenUp",
+    "cost": 1,
+    "type": "Skill",
+    "rarity": "Rare",
+    "tags": [],
+    "keywords": [
+      "Exhaust"
+    ],
+    "keywordsUpgraded": [
+      "Exhaust"
+    ],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Joy": 2,
+      "Sadness": 2
+    },
+    "after": {
+      "Joy": 3,
+      "Sadness": 2
+    }
+  },
+  {
+    "name": "ChoBarbs",
+    "cost": 1,
+    "type": "Skill",
+    "rarity": "Common",
+    "tags": [
+      "Cho"
+    ],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Block": 7,
+      "ChoBarbsPower": 3
+    },
+    "after": {
+      "Block": 9,
+      "ChoBarbsPower": 4
+    }
+  },
+  {
+    "name": "ChoChorus",
+    "cost": 3,
+    "type": "Skill",
+    "rarity": "Rare",
+    "tags": [
+      "Cho"
+    ],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Block": 12
+    },
+    "after": {
+      "Block": 15
+    }
+  },
+  {
+    "name": "ChoFirm",
+    "cost": 1,
+    "type": "Skill",
+    "rarity": "Common",
+    "tags": [
+      "Cho"
+    ],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Block": 6
+    },
+    "after": {
+      "Block": 8
+    }
+  },
+  {
+    "name": "ChoKi",
+    "cost": 1,
+    "type": "Skill",
+    "rarity": "Uncommon",
+    "tags": [
+      "Cho",
+      "Ki"
+    ],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Block": 8
+    },
+    "after": {
+      "Block": 11
+    }
+  },
+  {
+    "name": "ChoLimbs",
+    "cost": 2,
+    "type": "Skill",
+    "rarity": "Uncommon",
+    "tags": [
+      "Cho"
+    ],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Block": 5
+    },
+    "after": {
+      "Block": 7
+    }
+  },
+  {
+    "name": "ChoReady",
+    "cost": 1,
+    "type": "Skill",
+    "rarity": "Common",
+    "tags": [
+      "Cho"
+    ],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Block": 8,
+      "AimPower": 3
+    },
+    "after": {
+      "Block": 11,
+      "AimPower": 5
+    }
+  },
+  {
+    "name": "Coda",
+    "cost": 6,
+    "type": "Attack",
+    "rarity": "Rare",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Damage": 40
+    },
+    "after": {
+      "Damage": 55
+    }
+  },
+  {
+    "name": "Compost",
+    "cost": 0,
+    "type": "Power",
+    "rarity": "Uncommon",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "MultiplayerOnly",
+    "canGenerate": true,
+    "before": {
+      "Energy": 1
+    },
+    "after": {
+      "Energy": 2
+    }
+  },
+  {
+    "name": "CoveringFire",
+    "cost": 1,
+    "type": "Power",
+    "rarity": "Rare",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "MultiplayerOnly",
+    "canGenerate": true,
+    "before": {
+      "CoveringFirePower": 8
+    },
+    "after": {
+      "CoveringFirePower": 11
+    }
+  },
+  {
+    "name": "DeepStretch",
+    "cost": 1,
+    "type": "Skill",
+    "rarity": "Common",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Cards": 1,
+      "StretchPower": 7
+    },
+    "after": {
+      "Cards": 1,
+      "StretchPower": 10
+    }
+  },
+  {
+    "name": "DefendFool",
+    "cost": 1,
+    "type": "Skill",
+    "rarity": "Basic",
+    "tags": [
+      "Defend"
+    ],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Block": 5
+    },
+    "after": {
+      "Block": 8
+    }
+  },
+  {
+    "name": "DislikeYou",
+    "cost": 1,
+    "type": "Attack",
+    "rarity": "Uncommon",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Damage": 8,
+      "DislikeYouPower": 50
+    },
+    "after": {
+      "Damage": 9,
+      "DislikeYouPower": 75
+    }
+  },
+  {
+    "name": "DivineShot",
+    "cost": 0,
+    "type": "Attack",
+    "rarity": "Ancient",
+    "tags": [
+      "Shoot"
+    ],
+    "keywords": [
+      "Retain"
+    ],
+    "keywordsUpgraded": [
+      "Retain"
+    ],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Damage": 40
+    },
+    "after": {
+      "Damage": 50
+    }
+  },
+  {
+    "name": "Ecstasy",
+    "cost": 2,
+    "type": "Power",
+    "rarity": "Rare",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Cards": 1
+    },
+    "after": {
+      "Cards": 1
+    }
+  },
+  {
+    "name": "Encore",
+    "cost": 0,
+    "type": "Skill",
+    "rarity": "Rare",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Energy": 1,
+      "Cards": 2,
+      "EncorePower": 1
+    },
+    "after": {
+      "Energy": 1,
+      "Cards": 3,
+      "EncorePower": 1
+    }
+  },
+  {
+    "name": "Ennui",
+    "cost": 1,
+    "type": "Power",
+    "rarity": "Rare",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "EnnuiPower": 2
+    },
+    "after": {
+      "EnnuiPower": 3
+    }
+  },
+  {
+    "name": "Enrapture",
+    "cost": 1,
+    "type": "Skill",
+    "rarity": "Uncommon",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "MultiplayerOnly",
+    "canGenerate": true,
+    "before": {
+      "VigorPower": 6,
+      "StretchPower": 6
+    },
+    "after": {
+      "VigorPower": 9,
+      "StretchPower": 9
+    }
+  },
+  {
+    "name": "Ensemble",
+    "cost": 3,
+    "type": "Skill",
+    "rarity": "Rare",
+    "tags": [],
+    "keywords": [
+      "Exhaust"
+    ],
+    "keywordsUpgraded": [
+      "Exhaust"
+    ],
+    "multiplayer": "MultiplayerOnly",
+    "canGenerate": true,
+    "before": {
+      "Cards": 4
+    },
+    "after": {
+      "Cards": 5
+    }
+  },
+  {
+    "name": "EpicRetrieval",
+    "cost": 2,
+    "type": "Attack",
+    "rarity": "Uncommon",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Damage": 15,
+      "Energy": 3
+    },
+    "after": {
+      "Damage": 20,
+      "Energy": 4
+    }
+  },
+  {
+    "name": "ExplosiveArrows",
+    "cost": 1,
+    "type": "Power",
+    "rarity": "Rare",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "ExplosiveArrowsPower": 6
+    },
+    "after": {
+      "ExplosiveArrowsPower": 8
+    }
+  },
+  {
+    "name": "Florescence",
+    "cost": 0,
+    "type": "Skill",
+    "rarity": "Rare",
+    "tags": [],
+    "keywords": [
+      "Exhaust"
+    ],
+    "keywordsUpgraded": [
+      "Exhaust"
+    ],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {},
+    "after": {}
+  },
+  {
+    "name": "Growth",
+    "cost": 1,
+    "type": "Skill",
+    "rarity": "Uncommon",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "CalculationBase": 0,
+      "CalculationExtra": 4,
+      "CalculatedStretch": 0
+    },
+    "after": {
+      "CalculationBase": 0,
+      "CalculationExtra": 6,
+      "CalculatedStretch": 0
+    }
+  },
+  {
+    "name": "HarmonicShield",
+    "cost": 1,
+    "type": "Skill",
+    "rarity": "Uncommon",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "CalculationBase": 0,
+      "CalculationExtra": 5,
+      "CalculatedBlock": 0
+    },
+    "after": {
+      "CalculationBase": 0,
+      "CalculationExtra": 7,
+      "CalculatedBlock": 0
+    }
+  },
+  {
+    "name": "HeavyShot",
+    "cost": 2,
+    "type": "Attack",
+    "rarity": "Common",
+    "tags": [
+      "Shoot"
+    ],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Damage": 20,
+      "AimMultiplier": 2
+    },
+    "after": {
+      "Damage": 25,
+      "AimMultiplier": 2
+    }
+  },
+  {
+    "name": "HiddenRoots",
+    "cost": 1,
+    "type": "Power",
+    "rarity": "Uncommon",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "HiddenRootsPower": 3
+    },
+    "after": {
+      "HiddenRootsPower": 4
+    }
+  },
+  {
+    "name": "HobblingShot",
+    "cost": 1,
+    "type": "Attack",
+    "rarity": "Uncommon",
+    "tags": [
+      "Shoot"
+    ],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Damage": 13,
+      "Power": 1
+    },
+    "after": {
+      "Damage": 14,
+      "Power": 2
+    }
+  },
+  {
+    "name": "Honing",
+    "cost": 3,
+    "type": "Power",
+    "rarity": "Rare",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "HoningPower": 50
+    },
+    "after": {
+      "HoningPower": 50
+    }
+  },
+  {
+    "name": "Jest",
+    "cost": 2,
+    "type": "Skill",
+    "rarity": "Common",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Block": 14,
+      "Cards": 1
+    },
+    "after": {
+      "Block": 18,
+      "Cards": 1
+    }
+  },
+  {
+    "name": "KiChant",
+    "cost": 1,
+    "type": "Skill",
+    "rarity": "Common",
+    "tags": [
+      "Ki"
+    ],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Cards": 3
+    },
+    "after": {
+      "Cards": 4
+    }
+  },
+  {
+    "name": "KiHop",
+    "cost": 1,
+    "type": "Attack",
+    "rarity": "Common",
+    "tags": [
+      "Ki"
+    ],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Damage": 7,
+      "Cards": 2
+    },
+    "after": {
+      "Damage": 8,
+      "Cards": 3
+    }
+  },
+  {
+    "name": "KiRest",
+    "cost": 2,
+    "type": "Skill",
+    "rarity": "Uncommon",
+    "tags": [
+      "Ki"
+    ],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Energy": 5
+    },
+    "after": {
+      "Energy": 6
+    }
+  },
+  {
+    "name": "KiVerse",
+    "cost": 1,
+    "type": "Skill",
+    "rarity": "Rare",
+    "tags": [
+      "Ki"
+    ],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "KiVersePower": 1
+    },
+    "after": {
+      "KiVersePower": 2
+    }
+  },
+  {
+    "name": "KiWhip",
+    "cost": 1,
+    "type": "Attack",
+    "rarity": "Common",
+    "tags": [
+      "Ki"
+    ],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Damage": 5,
+      "Energy": 2
+    },
+    "after": {
+      "Damage": 6,
+      "Energy": 3
+    }
+  },
+  {
+    "name": "LockedIn",
+    "cost": 1,
+    "type": "Skill",
+    "rarity": "Uncommon",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {},
+    "after": {}
+  },
+  {
+    "name": "FoolishShot",
+    "cost": 1,
+    "type": "Attack",
+    "rarity": "Basic",
+    "tags": [
+      "Shoot"
+    ],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Damage": 15
+    },
+    "after": {
+      "Damage": 20
+    }
+  },
+  {
+    "name": "LostLute",
+    "cost": 3,
+    "type": "Power",
+    "rarity": "Ancient",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "LostLutePower": 1
+    },
+    "after": {
+      "LostLutePower": 1
+    }
+  },
+  {
+    "name": "Lullaby",
+    "cost": 0,
+    "type": "Power",
+    "rarity": "Rare",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [
+      "Innate"
+    ],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "LullabyPower": 20
+    },
+    "after": {
+      "LullabyPower": 20
+    }
+  },
+  {
+    "name": "MelodicShot",
+    "cost": 1,
+    "type": "Attack",
+    "rarity": "Rare",
+    "tags": [
+      "Shoot"
+    ],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Damage": 12,
+      "CalculationBase": 1,
+      "CalculationExtra": 1,
+      "CalculatedHits": 1
+    },
+    "after": {
+      "Damage": 13,
+      "CalculationBase": 1,
+      "CalculationExtra": 1,
+      "CalculatedHits": 1
+    }
+  },
+  {
+    "name": "Motif",
+    "cost": 2,
+    "type": "Power",
+    "rarity": "Uncommon",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "MotifPower": 1
+    },
+    "after": {
+      "MotifPower": 1
+    }
+  },
+  {
+    "name": "MourningBlow",
+    "cost": 0,
+    "type": "Attack",
+    "rarity": "Common",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Damage": 10
+    },
+    "after": {
+      "Damage": 15
+    }
+  },
+  {
+    "name": "MythicForm",
+    "cost": 3,
+    "type": "Power",
+    "rarity": "Rare",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": false,
+    "before": {},
+    "after": {}
+  },
+  {
+    "name": "Nail",
+    "cost": 2,
+    "type": "Attack",
+    "rarity": "Rare",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Damage": 20,
+      "Power": 2
+    },
+    "after": {
+      "Damage": 25,
+      "Power": 3
+    }
+  },
+  {
+    "name": "Nock",
+    "cost": 0,
+    "type": "Skill",
+    "rarity": "Common",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "AimPower": 5
+    },
+    "after": {
+      "AimPower": 7
+    }
+  },
+  {
+    "name": "PunchOfJoy",
+    "cost": 2,
+    "type": "Attack",
+    "rarity": "Uncommon",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Damage": 13
+    },
+    "after": {
+      "Damage": 17
+    }
+  },
+  {
+    "name": "QuickShot",
+    "cost": 0,
+    "type": "Attack",
+    "rarity": "Common",
+    "tags": [
+      "Shoot"
+    ],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Damage": 10
+    },
+    "after": {
+      "Damage": 13
+    }
+  },
+  {
+    "name": "Quietus",
+    "cost": 1,
+    "type": "Skill",
+    "rarity": "Rare",
+    "tags": [],
+    "keywords": [
+      "Exhaust"
+    ],
+    "keywordsUpgraded": [
+      "Exhaust"
+    ],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "QuietusPower": 2
+    },
+    "after": {
+      "QuietusPower": 3
+    }
+  },
+  {
+    "name": "Quiver",
+    "cost": 1,
+    "type": "Power",
+    "rarity": "Rare",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Repeat": 1
+    },
+    "after": {
+      "Repeat": 2
+    }
+  },
+  {
+    "name": "RainShot",
+    "cost": 1,
+    "type": "Attack",
+    "rarity": "Common",
+    "tags": [
+      "Shoot"
+    ],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Damage": 12
+    },
+    "after": {
+      "Damage": 15
+    }
+  },
+  {
+    "name": "RapidShot",
+    "cost": 1,
+    "type": "Attack",
+    "rarity": "Uncommon",
+    "tags": [
+      "Shoot"
+    ],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Damage": 3,
+      "HitCount": 3
+    },
+    "after": {
+      "Damage": 3,
+      "HitCount": 4
+    }
+  },
+  {
+    "name": "Recall",
+    "cost": 1,
+    "type": "Skill",
+    "rarity": "Common",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {},
+    "after": {}
+  },
+  {
+    "name": "RepeatShot",
+    "cost": 0,
+    "type": "Attack",
+    "rarity": "Rare",
+    "tags": [
+      "Shoot"
+    ],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Damage": 15
+    },
+    "after": {
+      "Damage": 20
+    }
+  },
+  {
+    "name": "RhythmStrike",
+    "cost": 0,
+    "type": "Attack",
+    "rarity": "Uncommon",
+    "tags": [
+      "Strike"
+    ],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Damage": 4,
+      "CalculationBase": 1,
+      "CalculationExtra": 1,
+      "CalculatedHits": 1
+    },
+    "after": {
+      "Damage": 5,
+      "CalculationBase": 1,
+      "CalculationExtra": 1,
+      "CalculatedHits": 1
+    }
+  },
+  {
+    "name": "Rummage",
+    "cost": 1,
+    "type": "Skill",
+    "rarity": "Uncommon",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Cards": 3
+    },
+    "after": {
+      "Cards": 4
+    }
+  },
+  {
+    "name": "SelfDeprecate",
+    "cost": 1,
+    "type": "Skill",
+    "rarity": "Rare",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "MultiplayerOnly",
+    "canGenerate": true,
+    "before": {
+      "Joy": 2,
+      "Sadness": 1
+    },
+    "after": {
+      "Joy": 3,
+      "Sadness": 1
+    }
+  },
+  {
+    "name": "SerratedArrows",
+    "cost": 1,
+    "type": "Power",
+    "rarity": "Uncommon",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "SerratedArrowsPower": 25
+    },
+    "after": {
+      "SerratedArrowsPower": 50
+    }
+  },
+  {
+    "name": "ShowOff",
+    "cost": 1,
+    "type": "Skill",
+    "rarity": "Rare",
+    "tags": [],
+    "keywords": [
+      "Exhaust"
+    ],
+    "keywordsUpgraded": [
+      "Exhaust"
+    ],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "BaseAim": 5,
+      "AimPower": 5,
+      "ShowOffPower": 2
+    },
+    "after": {
+      "BaseAim": 5,
+      "AimPower": 5,
+      "ShowOffPower": 3
+    }
+  },
+  {
+    "name": "Simpleton",
+    "cost": 2,
+    "type": "Power",
+    "rarity": "Rare",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "SimpletonPower": 1
+    },
+    "after": {
+      "SimpletonPower": 1
+    }
+  },
+  {
+    "name": "SkyShot",
+    "cost": 1,
+    "type": "Attack",
+    "rarity": "Rare",
+    "tags": [
+      "Shoot"
+    ],
+    "keywords": [
+      "Exhaust",
+      "Innate"
+    ],
+    "keywordsUpgraded": [
+      "Exhaust",
+      "Innate"
+    ],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Damage": 30
+    },
+    "after": {
+      "Damage": 40
+    }
+  },
+  {
+    "name": "SongPath",
+    "cost": 1,
+    "type": "Power",
+    "rarity": "Uncommon",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "SongPathPower": 5
+    },
+    "after": {
+      "SongPathPower": 7
+    }
+  },
+  {
+    "name": "SorrowfulStrike",
+    "cost": 1,
+    "type": "Attack",
+    "rarity": "Common",
+    "tags": [
+      "Strike"
+    ],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Damage": 13,
+      "Cards": 2
+    },
+    "after": {
+      "Damage": 17,
+      "Cards": 2
+    }
+  },
+  {
+    "name": "SteadyCadence",
+    "cost": 1,
+    "type": "Attack",
+    "rarity": "Uncommon",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Damage": 10,
+      "CalculationBase": 0,
+      "CalculationExtra": 1,
+      "CalculatedCards": 0
+    },
+    "after": {
+      "Damage": 13,
+      "CalculationBase": 0,
+      "CalculationExtra": 1,
+      "CalculatedCards": 0
+    }
+  },
+  {
+    "name": "StrikeFool",
+    "cost": 1,
+    "type": "Attack",
+    "rarity": "Basic",
+    "tags": [
+      "Strike"
+    ],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Damage": 6
+    },
+    "after": {
+      "Damage": 9
+    }
+  },
+  {
+    "name": "Timber",
+    "cost": 3,
+    "type": "Attack",
+    "rarity": "Uncommon",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Damage": 20,
+      "OnKillDamage": 30
+    },
+    "after": {
+      "Damage": 25,
+      "OnKillDamage": 35
+    }
+  },
+  {
+    "name": "TrickShot",
+    "cost": 1,
+    "type": "Attack",
+    "rarity": "Uncommon",
+    "tags": [
+      "Shoot"
+    ],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Damage": 12
+    },
+    "after": {
+      "Damage": 15
+    }
+  },
+  {
+    "name": "Tune",
+    "cost": 2,
+    "type": "Power",
+    "rarity": "Uncommon",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Energy": 1
+    },
+    "after": {
+      "Energy": 1
+    }
+  },
+  {
+    "name": "Uproot",
+    "cost": 1,
+    "type": "Skill",
+    "rarity": "Uncommon",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "VulnerablePower": 3
+    },
+    "after": {
+      "VulnerablePower": 4
+    }
+  },
+  {
+    "name": "ViolentChord",
+    "cost": 1,
+    "type": "Power",
+    "rarity": "Uncommon",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "ViolentChordPower": 9
+    },
+    "after": {
+      "ViolentChordPower": 12
+    }
+  },
+  {
+    "name": "Vitriol",
+    "cost": 0,
+    "type": "Skill",
+    "rarity": "Uncommon",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "WeakPower": 2
+    },
+    "after": {
+      "WeakPower": 3
+    }
+  },
+  {
+    "name": "WahBlast",
+    "cost": 2,
+    "type": "Attack",
+    "rarity": "Uncommon",
+    "tags": [
+      "Wah"
+    ],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Damage": 14
+    },
+    "after": {
+      "Damage": 18
+    }
+  },
+  {
+    "name": "WahCho",
+    "cost": 0,
+    "type": "Attack",
+    "rarity": "Uncommon",
+    "tags": [
+      "Wah",
+      "Cho"
+    ],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Damage": 3,
+      "Block": 3
+    },
+    "after": {
+      "Damage": 5,
+      "Block": 5
+    }
+  },
+  {
+    "name": "WahChoKi",
+    "cost": 1,
+    "type": "Attack",
+    "rarity": "Rare",
+    "tags": [
+      "Wah",
+      "Cho",
+      "Ki"
+    ],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Damage": 9,
+      "Block": 9,
+      "Cards": 1
+    },
+    "after": {
+      "Damage": 12,
+      "Block": 12,
+      "Cards": 2
+    }
+  },
+  {
+    "name": "WahHammer",
+    "cost": 1,
+    "type": "Attack",
+    "rarity": "Common",
+    "tags": [
+      "Wah"
+    ],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Damage": 9
+    },
+    "after": {
+      "Damage": 12
+    }
+  },
+  {
+    "name": "WahKi",
+    "cost": 1,
+    "type": "Attack",
+    "rarity": "Uncommon",
+    "tags": [
+      "Wah",
+      "Ki"
+    ],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Damage": 2,
+      "HitCount": 2,
+      "Cards": 1,
+      "Energy": 1
+    },
+    "after": {
+      "Damage": 4,
+      "HitCount": 2,
+      "Cards": 1,
+      "Energy": 1
+    }
+  },
+  {
+    "name": "WahSymphony",
+    "cost": 2,
+    "type": "Attack",
+    "rarity": "Rare",
+    "tags": [
+      "Wah"
+    ],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "CalculationBase": 6,
+      "ExtraDamage": 4,
+      "CalculatedDamage": 6
+    },
+    "after": {
+      "CalculationBase": 6,
+      "ExtraDamage": 6,
+      "CalculatedDamage": 6
+    }
+  },
+  {
+    "name": "WahSweep",
+    "cost": 1,
+    "type": "Attack",
+    "rarity": "Common",
+    "tags": [
+      "Wah"
+    ],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Damage": 8
+    },
+    "after": {
+      "Damage": 11
+    }
+  },
+  {
+    "name": "WahTouch",
+    "cost": 1,
+    "type": "Attack",
+    "rarity": "Common",
+    "tags": [
+      "Wah"
+    ],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Damage": 6,
+      "VulnerablePower": 1
+    },
+    "after": {
+      "Damage": 8,
+      "VulnerablePower": 2
+    }
+  },
+  {
+    "name": "WhistlingArrows",
+    "cost": 0,
+    "type": "Skill",
+    "rarity": "Uncommon",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Block": 3
+    },
+    "after": {
+      "Block": 4
+    }
+  },
+  {
+    "name": "Wrest",
+    "cost": 0,
+    "type": "Skill",
+    "rarity": "Uncommon",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Cards": 2
+    },
+    "after": {
+      "Cards": 3
+    }
+  },
+  {
+    "name": "Yah",
+    "cost": 1,
+    "type": "Power",
+    "rarity": "Rare",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Energy": 1
+    },
+    "after": {
+      "Energy": 2
+    }
+  },
+  {
+    "name": "Yoga",
+    "cost": 1,
+    "type": "Skill",
+    "rarity": "Uncommon",
+    "tags": [],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "MultiplayerOnly",
+    "canGenerate": true,
+    "before": {
+      "StretchPower": 6
+    },
+    "after": {
+      "StretchPower": 8
+    }
+  },
+  {
+    "name": "Sadness",
+    "cost": -1,
+    "type": "Status",
+    "rarity": "Status",
+    "tags": [],
+    "keywords": [
+      "Retain",
+      "Unplayable"
+    ],
+    "keywordsUpgraded": [
+      "Retain",
+      "Unplayable"
+    ],
+    "multiplayer": "None",
+    "canGenerate": false,
+    "before": {},
+    "after": {}
+  },
+  {
+    "name": "Joy",
+    "cost": 0,
+    "type": "Skill",
+    "rarity": "Token",
+    "tags": [],
+    "keywords": [
+      "Exhaust"
+    ],
+    "keywordsUpgraded": [
+      "Exhaust"
+    ],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "Energy": 1,
+      "Cards": 1
+    },
+    "after": {
+      "Energy": 2,
+      "Cards": 1
+    }
+  },
+  {
+    "name": "TheShot",
+    "cost": 1,
+    "type": "Attack",
+    "rarity": "Token",
+    "tags": [
+      "Shoot"
+    ],
+    "keywords": [],
+    "keywordsUpgraded": [],
+    "multiplayer": "None",
+    "canGenerate": true,
+    "before": {
+      "CalculationBase": 0,
+      "ExtraDamage": 10,
+      "CalculatedDamage": 0
+    },
+    "after": {
+      "CalculationBase": 0,
+      "ExtraDamage": 13,
+      "CalculatedDamage": 0
+    }
+  }
+]
