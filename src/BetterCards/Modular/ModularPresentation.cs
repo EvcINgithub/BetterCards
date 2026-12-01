@@ -67,8 +67,8 @@ internal static class ModularPresentation
             "History113.ScalingDagger"=>Math.Min(int.MaxValue,N("amount")+N("perUpgrade")*card.CurrentUpgradeLevel+N("acceleration")*card.CurrentUpgradeLevel*(card.CurrentUpgradeLevel+1m)/2),
             "Legacy099.Conflagration"=>N("amount")+N("perCard")*Roles099Templates.Attacks(card),
             "Legacy099.MementoMori"=>N("amount")+N("perCard")*Silent099Templates.Discards(card),
-            "ExhaustModularSadnessForStretch"=>N("perCard")*(hasCombat?PileType.Hand.GetPile(card.Owner!).Cards.OfType<BetterCardsFool_113_Sadness>().Count():0),
-            "DamagePerGeneratedSadness"=>N("amount")+N("perCard")*(hasCombat?CombatManager.Instance.History.Entries.OfType<CardGeneratedEntry>().Count(x=>x.Creator==card.Owner && x.Card is BetterCardsFool_113_Sadness):0),
+            "ExhaustModularSadnessForStretch"=>N("perCard")*(hasCombat?PileType.Hand.GetPile(card.Owner!).Cards.Where(SadnessToken.Is).Count():0),
+            "DamagePerGeneratedSadness"=>N("amount")+N("perCard")*(hasCombat?CombatManager.Instance.History.Entries.OfType<CardGeneratedEntry>().Count(x=>x.Creator==card.Owner && SadnessToken.Is(x.Card)):0),
             "DamagePerChoKiCard"=>N("amount")+N("perCard")*(hasCombat?card.Owner!.PlayerCombatState!.AllCards.Count(c=>c.Tags.Any(t=>t is CardTag.Cho or CardTag.Ki)):0),
             "DamagePerMelodyCard"=>N("amount")+N("perCard")*(hasCombat?card.Owner!.PlayerCombatState!.AllCards.Count(c=>c.Tags.Any(t=>t is CardTag.Wah or CardTag.Cho or CardTag.Ki)):0),
             "BlockPerMelody" or "DrawPerMelody"=>N("amount")+N("perMelody")*melodies,
@@ -158,7 +158,7 @@ public abstract partial class FoolPrototypeCard
                 if(type==typeof(SoulboundPower)){yield return HoverTipFactory.FromCard(ModularRuntime.Replace(RoleCatalog.Native("Soul")));continue;}
                 yield return HoverTipFactory.FromPower(ModelDb.GetById<PowerModel>(ModelDb.GetId(type)));
             }
-            if(ActiveEffects.Any(e=>e.Template.Contains("Sadness")||e.Template=="ApplyEnnui"))yield return HoverTipFactory.FromCard<BetterCardsFool_113_Sadness>();
+            if(ActiveEffects.Any(e=>e.Template.Contains("Sadness")||e.Template=="ApplyEnnui"))yield return SadnessToken.Tip();
             if(ActiveEffects.Any(e=>e.Template.Contains("Joy")))yield return HoverTipFactory.FromCard<BetterCardsFool_113_Joy>();
             if(ActiveEffects.Any(e=>e.Template is "ExhaustShotsCreateTheShot" or "TransformHandToTheShot"))yield return HoverTipFactory.FromCard<BetterCardsFool_113_TheShot>();
         }

@@ -37,7 +37,7 @@ public bool R_Enthralled_ShouldPlay(CardModel card, AutoPlayType autoPlayType)
 
 		}
 
-		if (card is Enthralled || card is FoolPrototypeCard f && f.ActiveEffects.Any(e=>e.Template=="Role.Enthralled.0"))
+		if (card == this || card is Enthralled || RoleResources.Is(card,"Enthralled"))
 
 		{
 

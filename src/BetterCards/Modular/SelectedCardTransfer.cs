@@ -19,6 +19,7 @@ internal static class SelectedCardTransfer
             else{result.Cards.Add(card);added++;}
         }
         // Only selected definitions change: scope, run rules and unselected tokens stay with target.
+        result=CardDependencies.PinSpecials(result);
         ModularRuntime.ValidateComplete(result);
         return new(result,replaced,added,names.ToArray());
     }

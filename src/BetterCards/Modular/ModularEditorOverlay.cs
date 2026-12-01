@@ -149,6 +149,9 @@ internal sealed partial class ModularEditorOverlay:Control
                 KeywordChanges=_keywordChanges.Select(x=>new KeywordChange((int)x.Level.Value,Selected(x.Keyword),x.Add.ButtonPressed)).ToList(),
                 Effects=_rows.Select(r=>r.Original with{FromLevel=(int)r.From.Value,ThroughLevel=Optional(r.Through) is decimal end?checked((int)end):null,
                     Target=Enum.Parse<EffectTarget>(Selected(r.Target)),Numbers=r.Numbers.ToDictionary(x=>x.Key,x=>new LevelNumber(ReadNumber(x.Value.Base),ReadNumber(x.Value.Growth),ParameterLimit(x.Value.Minimum,x.Value.Base),ParameterLimit(x.Value.Maximum,x.Value.Base)))}).ToList()};
+            if (card.Tags.Contains("Sadness") && !previous.Tags.Contains("Sadness"))
+                foreach (var other in _draft.Cards.Where(c => c.Id != card.Id))
+                    other.Tags.Remove("Sadness");
             _draft.Cards[index]=UseUnlimitedBounds(card);return true;
         }catch(Exception ex){_status.Text="当前输入有误，未写入草稿："+ex.Message;return false;}
     }
@@ -213,7 +216,32 @@ internal sealed partial class ModularEditorOverlay:Control
         _cap=Number(card.MaximumUpgradeLevel??1,0,int.MaxValue);_unlimited=new(){Text="不限升级次数",TooltipText="上下限留空时，升级至该效果允许的极限值后自动停止变化。",ButtonPressed=card.MaximumUpgradeLevel==null};Row("升级上限",_cap,_unlimited);
         StartSection(EditorSection.Keywords);
         var keywordRow=new HFlowContainer{SizeFlagsHorizontal=SizeFlags.ExpandFill};for(var i=0;i<Keywords.Length;i++){var box=new CheckBox{Text=KeywordLabels[i],ButtonPressed=card.Keywords.Contains(Keywords[i])};_keywords[Keywords[i]]=box;keywordRow.AddChild(box);}Row("关键词",keywordRow);
-        var tagRow=new HFlowContainer{SizeFlagsHorizontal=SizeFlags.ExpandFill};foreach(var tag in new[]{"Wah","Cho","Ki","Shoot","Strike","Defend","Minion","OstyAttack","Shiv","Hang"}){var box=new CheckBox{Text=tag switch{"Wah"=>"哇","Cho"=>"啾","Ki"=>"叽","Shoot"=>"射击","Strike"=>"打击","Defend"=>"防御","Minion"=>"仆从","OstyAttack"=>"奥斯提攻击","Shiv"=>"小刀","Hang"=>"吊杀",_=>tag},ButtonPressed=card.Tags.Contains(tag)||tag=="Hang"&&ModularCardTags.InheritedHang(card,(int)_previewLevel.Value),Disabled=tag=="Hang"&&ModularCardTags.InheritedHang(card,(int)_previewLevel.Value)};if(tag=="Hang")box.TooltipText="带此标签的牌享受敌人身上的吊杀增伤。吊杀动作生效时自带此标签；其它牌可手动勾选。";_tags[tag]=box;tagRow.AddChild(box);}Row("旋律 / 卡牌标签",tagRow);
+        var tagRow = new HFlowContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        foreach (var tag in new[]{"Wah","Cho","Ki","Shoot","Strike","Defend","Minion","OstyAttack","Shiv","Hang","Soul","SovereignBlade","Sadness"})
+        {
+            int level = (int)_previewLevel.Value;
+            bool inherited = tag switch {
+                "Hang" => ModularCardTags.InheritedHang(card, level),
+                "Soul" => ModularCardTags.InheritedSoul(card),
+                "Sadness" => card.Replaces == "CARD.SADNESS" && !_draft.Cards.Any(c => c.Tags.Contains("Sadness")),
+                "SovereignBlade" => ModularCardTags.InheritedBlade(card, level),
+                _ => false
+            };
+            var box = new CheckBox {
+                Text = tag switch { "Wah"=>"哇","Cho"=>"啾","Ki"=>"叽","Shoot"=>"射击","Strike"=>"打击","Defend"=>"防御","Minion"=>"仆从","OstyAttack"=>"奥斯提攻击","Shiv"=>"小刀","Hang"=>"吊杀","Soul"=>"灵魂","SovereignBlade"=>"君王之剑","Sadness"=>"悲伤",_=>tag },
+                ButtonPressed = inherited || card.Tags.Contains(tag), Disabled = inherited,
+                TooltipText = tag switch {
+                    "SovereignBlade" => "征召上前、剑圣和征服者会识别此牌。铸造只增加牌上君王之剑动作的伤害。君王之剑及带有生效君王之剑动作的牌自带此标签。",
+                    "Hang" => "带此标签的牌享受敌人身上的吊杀增伤。吊杀动作生效时自带此标签；其它牌可手动勾选。",
+                    "Sadness" => "指定本方案中生成和识别的悲伤牌。勾选会把标签移到此牌；取消指定后使用方案中的默认悲伤。",
+                    "Soul" => "带此标签的牌参与灵魂风暴、萦魂、吞噬生命和灵魂绑定等灵魂联动。原版灵魂的模块化替换牌及其副本自带此标签；其它牌可手动勾选。",
+                    _ => ""
+                }
+            };
+            _tags[tag] = box;
+            tagRow.AddChild(box);
+        }
+        Row("旋律 / 卡牌标签", tagRow);
         foreach(var change in card.KeywordChanges){var level=Number(change.FromLevel,0);var keyword=Options(Keywords,change.Keyword,KeywordLabels);var add=new CheckBox{Text="勾选＝添加，取消＝移除",ButtonPressed=change.Add};_keywordChanges.Add((level,keyword,add));Row("从此升级次数起",level,keyword,add);var changeIndex=_keywordChanges.Count-1;Button(_section!,"删除此条变化",()=>{if(Capture()){_draft.Cards.Single(c=>c.Id==_selected).KeywordChanges.RemoveAt(changeIndex);Render();}});}
         Button(_section!,"+ 添加升级关键词变化",()=>{if(Capture()){var c=_draft.Cards.Single(c=>c.Id==_selected);c.KeywordChanges.Add(new(1,"Exhaust",true));Render();}});
         StartSection(EditorSection.Effects);
@@ -234,7 +262,7 @@ internal sealed partial class ModularEditorOverlay:Control
         var from=Number(effect.FromLevel,0);var through=new LineEdit{Text=effect.ThroughLevel?.ToString()??"",PlaceholderText="不限截止（一直生效）"};
         var targets=spec.Targets.OrderBy(x=>(int)x).Select(x=>x.ToString()).ToArray();
         var target=Options(targets,effect.Target.ToString(),targets.Select(t=>TargetLabel(Enum.Parse<EffectTarget>(t))).ToArray());
-        var options=new HFlowContainer();box.AddChild(options);options.AddChild(new Label{Text=TimingLabel(effect.Timing)+" · 生效等级"});options.AddChild(from);options.AddChild(through);options.AddChild(target);
+        var options=new HFlowContainer();box.AddChild(options);options.AddChild(new Label{Text=TimingLabel(spec)+" · 生效等级"});options.AddChild(from);options.AddChild(through);options.AddChild(target);
         var numbers=new Dictionary<string,NumberRow>();
         _rows.Add(new(effect,from,through,target,numbers,title));
         if(spec.Parameters.Count==0)return;
@@ -267,6 +295,8 @@ internal sealed partial class ModularEditorOverlay:Control
     {
         var label=p.Name switch{
             "hits"=>"次数",
+            "amount" when spec.Id=="History105.Wither"=>"回合结束时受到的伤害",
+            "increase" when spec.Id=="History105.Wither"=>"怪物每次强化增加的伤害",
             "amount" when ModularPresentation.IsDamage(spec.Id)||spec.Id=="RolePower.GodByrdPower"=>"伤害",
             "amount" when ModularPresentation.IsBlock(spec.Id)=>"格挡",
             "amount" when spec.Id=="RolePower.ReboundPower"=>"回置张数",
@@ -324,11 +354,15 @@ internal sealed partial class ModularEditorOverlay:Control
         if(!Capture())return;
         var ids=CardsToCopy();
         if(ids.Count==0){CardOperation("请先选中要复制的卡牌。");return;}
-        var copies=_draft.Cards.Where(card=>ids.Contains(card.Id)).Select(CustomCards.Copy).ToList();
+        var selected=_draft.Cards.Where(card=>ids.Contains(card.Id)).ToList();
+        if(selected.Count==0){CardOperation("所选卡牌已变化，请重新选择。");return;}
+        var copies=selected.Where(CardDependencies.CanCopy).Select(CustomCards.Copy).ToList();
+        if(copies.Count==0){CardOperation(CardDependencies.CopyReason(selected[0]));return;}
         _draft.Cards.AddRange(copies);
         FocusCards(copies.Select(card=>card.Id).ToArray());
         var hidden=copies.Count-_cards.GetSelectedItems().Length;
-        CardOperation($"已复制 {copies.Count} 张到「{ModularRuntime.SelectedProfileName}」草稿。","副本的初始牌组张数为 0。"+(hidden>0?$"有 {hidden} 张副本未匹配当前筛选。":""));
+        var skipped=selected.Count-copies.Count;
+        CardOperation($"已复制 {copies.Count} 张到「{ModularRuntime.SelectedProfileName}」草稿。",(skipped>0?$"已跳过 {skipped} 张受保护的唯一牌。":"")+"副本的初始牌组张数为 0。"+(hidden>0?$"有 {hidden} 张副本未匹配当前筛选。":""));
     }
     private void DeleteCard()
     {

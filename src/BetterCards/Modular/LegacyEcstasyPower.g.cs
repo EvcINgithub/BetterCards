@@ -24,7 +24,7 @@ public sealed class BetterCardsFool_113_EcstasyPower : PowerModel
 
 	protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[2]
 	{
-		HoverTipFactory.FromCard<BetterCardsFool_113_Sadness>(),
+		SadnessToken.Tip(),
 		HoverTipFactory.FromCard<BetterCardsFool_113_Joy>()
 	};
 
@@ -34,16 +34,16 @@ public sealed class BetterCardsFool_113_EcstasyPower : PowerModel
 		{
 			return;
 		}
-		List<BetterCardsFool_113_Sadness> list = PileType.Hand.GetPile(base.Owner.Player).Cards.OfType<BetterCardsFool_113_Sadness>().ToList();
+		List<CardModel> list = PileType.Hand.GetPile(base.Owner.Player).Cards.Where(SadnessToken.Is).ToList();
 		if (list.Count == 0)
 		{
 			return;
 		}
 		list.StableShuffle(base.Owner.Player.RunState.Rng.CombatCardSelection);
-		List<BetterCardsFool_113_Sadness> list2 = list.Take(base.Amount).ToList();
+		List<CardModel> list2 = list.Take(base.Amount).ToList();
 		Flash();
 		List<CardTransformation> list3 = new List<CardTransformation>();
-		foreach (BetterCardsFool_113_Sadness item in list2)
+		foreach (CardModel item in list2)
 		{
 			CardModel replacement = base.CombatState.CreateCard<BetterCardsFool_113_Joy>(base.Owner.Player);
 			list3.Add(new CardTransformation(item, replacement));

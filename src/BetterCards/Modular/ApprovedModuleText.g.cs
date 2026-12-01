@@ -164,7 +164,6 @@ internal static readonly Dictionary<string,Entry> Entries=new(){
 ["Role.Midnight.0|SelectedEnemy"]=new("造成{Damage}点伤害。\n本场战斗，任何人每消耗过一张牌，这张牌的{energyIcon}耗能减少1。",new(){}),
 ["Role.Modded.2|Self"]=new("这张牌的耗能加1。",new(){}),
 ["Role.MomentumStrike.1|Self"]=new("这张牌的耗能降为0{energyIcon}。",new(){}),
-["Role.MyShinies.0|SelectedEnemy"]=new("造成{Damage}点伤害。你每拥有{Gold}金币，就额外命中{CalculationExtra:one}次。{CalculationBase:extraHits}",new(){}),
 ["Role.NeowsFury.1|Self"]=new("将你弃牌堆中的至多{Cards}张牌放入你的手牌。",new(){}),
 ["Role.Normality.0|Self"]=new("你在本回合不能打出超过{CalculationBase}张牌。",new(){}),
 ["Role.OneForAll.0|AllAllies"]=new("所有人的0{energyIcon}费攻击牌额外造成{OneForAllPower}点伤害。",new(){}),

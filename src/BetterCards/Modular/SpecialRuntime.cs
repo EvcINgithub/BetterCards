@@ -138,7 +138,7 @@ internal static class SpecialRecognitionBridge
     private static IEnumerable<Type> Nested(Type type)=>new[]{type}.Concat(type.GetNestedTypes(BindingFlags.Public|BindingFlags.NonPublic).SelectMany(Nested));
     private static IEnumerable<MethodBase> TargetMethods()=>new[]{typeof(SoulFysh),typeof(MegaCrit.Sts2.Core.Models.Powers.BufferPower),typeof(MegaCrit.Sts2.Core.Models.Relics.Byrdpip),typeof(MegaCrit.Sts2.Core.Models.Relics.Byrdine),typeof(Enthralled)}
         .SelectMany(Nested).SelectMany(t=>t.GetMethods(BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Instance|BindingFlags.Static|BindingFlags.DeclaredOnly)).Where(m=>m.GetMethodBody()!=null && !m.ContainsGenericParameters);
-    private static CardModel? Match<T>(CardModel? card) where T:CardModel => card is T || card is FoolPrototypeCard f && ((f.Definition.Replaces??f.Definition.SourceCard)==ModelDb.GetId<T>().ToString() || f.ActiveEffects.Any(e=>e.Template.StartsWith("Role."+typeof(T).Name+".")))?card:null;
+    private static CardModel? Match<T>(CardModel? card) where T:CardModel => card is T || card is FoolPrototypeCard f && f.Definition.Replaces==ModelDb.GetId<T>().ToString()?card:null;
     [HarmonyTranspiler] private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {
         foreach(var i in instructions){

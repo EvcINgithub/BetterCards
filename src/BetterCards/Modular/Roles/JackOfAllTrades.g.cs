@@ -19,7 +19,8 @@ namespace BetterCards.Modular;
 public abstract partial class FoolPrototypeCard {
 internal async Task R_JackOfAllTrades_Play0(PlayerChoiceContext choiceContext, CardPlay cardPlay) {
 IEnumerable<CardModel> distinctForCombat = CardFactory.GetDistinctForCombat(base.Owner, from c in ModelDb.CardPool<ColorlessCardPool>().GetUnlockedCards(base.Owner.UnlockState, base.Owner.RunState.CardMultiplayerConstraint)
-			where !(c is FoolPrototypeCard)
+			where c.Id != Id && c is not JackOfAllTrades && c is not BetterCardsRole_114_JackOfAllTrades
+
 			select c, RoleVars("JackOfAllTrades").Cards.IntValue, base.Owner.RunState.Rng.CombatCardGeneration);
 foreach (CardModel item in distinctForCombat.ToList())
 		{

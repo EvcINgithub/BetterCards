@@ -39,6 +39,17 @@ internal static partial class ReviewedModuleText
     internal static string? TryDescribe(EffectDefinition e,int level,Func<string,string> number,Func<string,decimal>? value=null,bool cardText=false)
     {
         decimal V(string k)=>value?.Invoke(k)??e.Numbers[k].At(level);string N(string k)=>number(k);
+        if(e.Template=="Role.MyShinies.0"){
+            var hits=V("CalculationBase");
+            var extra=V("CalculationExtra");
+            var damage=N("Damage");
+            var baseAttack=hits==1?$"造成{damage}点伤害。":$"命中{N("CalculationBase")}次，每次造成{damage}点伤害。";
+            if(extra==0)return baseAttack;
+            var gold=N("Gold");
+            if(extra==1)return hits==0?$"每拥有{gold}金币，就命中一次，每次造成{damage}点伤害。":baseAttack+$"每拥有{gold}金币，就额外命中一次。";
+            var scaled=$"金币数 × {N("CalculationExtra")} ÷ {gold}，向下取整";
+            return hits==0?$"每次命中造成{damage}点伤害。命中次数为（{scaled}）。":baseAttack+$"额外命中次数为（{scaled}）。";
+        }
         if(ApprovedModuleText.Describe(e,N,V,cardText) is {} approved)return approved;
         if ((e.Template.StartsWith("RolePower.",StringComparison.Ordinal) || e.Template.StartsWith("Apply.",StringComparison.Ordinal)
             || e.Template.StartsWith("ApplySelf.",StringComparison.Ordinal)) && PowerGrantText.Describe(e,V("amount"),N("amount")) is {} powerText)
@@ -89,6 +100,7 @@ internal static partial class ReviewedModuleText
             if(plural!=null)return plural;
         }
         switch(e.Template){
+            case "Role.SoulStorm.0":return "造成"+N(cardText?"CalculatedDamage":"CalculationBase")+"点伤害。\n你的消耗牌堆中每有一张带有灵魂标签的牌，伤害增加"+N("ExtraDamage")+"。";
             case "Role.Hang.1":return "本牌具有吊杀标签。使带有吊杀标签的牌对该敌人造成的伤害翻倍。";
             case "Role.Claw.0":return "造成"+N("Damage")+"点伤害。本场战斗中，你所有牌上的爪击动作伤害增加"+N("Increase")+"点。";
             case "Role.Spinner.0":return V("upgradeMode")>0?"生成1个玻璃充能球。":"";

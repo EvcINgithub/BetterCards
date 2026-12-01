@@ -12,6 +12,7 @@ internal static class LibraryBackup
     {
         var library=ModularRuntime.Profiles;
         if(draft!=null){ModularRuntime.ValidateComplete(draft);int index=library.Profiles.FindIndex(p=>p.Id==library.SelectedId);library.Profiles[index]=library.Profiles[index] with{Configuration=ConfigurationJson.Read<CardConfiguration>(ConfigurationJson.Write(draft))};}
+        library=library with{Profiles=library.Profiles.Select(p=>p with{Configuration=CardDependencies.PinSpecials(p.Configuration)}).ToList()};
         var images=new Dictionary<string,byte[]>();var missing=new List<string>();long total=0;
         var assets=library.Profiles.SelectMany(p=>CardArtStore.Assets(p.Configuration))
             .Concat(Directory.Exists(CardArtStore.DirectoryPath)?Directory.EnumerateFiles(CardArtStore.DirectoryPath,"*.png").Select(Path.GetFileName).OfType<string>().Where(CardArtwork.ValidAsset):[]).Distinct().ToArray();

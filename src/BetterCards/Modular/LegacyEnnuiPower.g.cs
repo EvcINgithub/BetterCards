@@ -31,7 +31,7 @@ public sealed class BetterCardsFool_113_EnnuiPower : PowerModel
 			List<CardModel> list = new List<CardModel>();
 			for (int i = 0; (decimal)i < base.DynamicVars.Cards.BaseValue; i++)
 			{
-				list.Add(base.CombatState.CreateCard<BetterCardsFool_113_Sadness>(base.Owner.Player));
+				list.Add(SadnessToken.Create(base.CombatState, base.Owner.Player));
 			}
 			await CardPileCmd.AddGeneratedCardsToCombat(list, PileType.Hand, player);
 		}

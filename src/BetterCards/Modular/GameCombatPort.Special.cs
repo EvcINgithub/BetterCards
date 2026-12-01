@@ -48,7 +48,7 @@ internal sealed partial class GameCombatPort
             switch(effect.Template)
             {
                 case "DamagePerGeneratedSadness":
-                    var generated=CombatManager.Instance.History.Entries.OfType<CardGeneratedEntry>().Count(x=>x.Creator==card.Owner && x.Card is BetterCardsFool_113_Sadness);
+                    var generated=CombatManager.Instance.History.Entries.OfType<CardGeneratedEntry>().Count(x=>x.Creator==card.Owner && SadnessToken.Is(x.Card));
                     await Damage(effect.Target,N("amount")+N("perCard")*generated,1,cancellation);break;
                 case "DamagePerMelodyCard":
                     var melodies=card.Owner.PlayerCombatState!.AllCards.Count(c=>c.Tags.Any(t=>t is CardTag.Wah or CardTag.Cho or CardTag.Ki));
@@ -117,7 +117,7 @@ internal sealed partial class GameCombatPort
                 case "RetainHandAfterWahOrCho":
                     if(MelodyCmd.PlayedWahThisTurn(card.Owner)||MelodyCmd.PlayedChoThisTurn(card.Owner))await ApplySelfPower<RetainHandPower>(N("amount"),cancellation);break;
                 case "ShootPerMelody":await Shoot(N("amount"),I("hits")+I("perMelody")*MelodyCmd.MelodiesThisTurn(card.Owner),cancellation);break;
-                case "TransformSelfToSadness":if(play.IsLastInSeries)Modular.SetTransformation(State.CreateCard<BetterCardsFool_113_Sadness>(card.Owner));break;
+                case "TransformSelfToSadness":if(play.IsLastInSeries)Modular.SetTransformation(SadnessToken.Create(State, card.Owner));break;
                 case "ApplyLegacyMythicForm":
                     var mythic=await PowerCmd.Apply<BetterCardsFool_113_MythicFormPower>(context,card.Owner.Creature,N("amount"),card.Owner.Creature,card);
                     if(mythic!=null)mythic.DynamicVars["Upgraded"].BaseValue+=N("upgraded");break;
@@ -127,7 +127,7 @@ internal sealed partial class GameCombatPort
                         if(target.IsAlive && CanContinue){await ApplyPower<WeakPower>(effect.Target,N("power"),cancellation);await ApplyPower<VulnerablePower>(effect.Target,N("power"),cancellation);}
                     }break;
                 case "TransformRandomSadnessToJoy":
-                    var sad=PileType.Hand.GetPile(card.Owner).Cards.OfType<BetterCardsFool_113_Sadness>().ToList();
+                    var sad=PileType.Hand.GetPile(card.Owner).Cards.Where(SadnessToken.Is).ToList();
                     if(sad.Count>0){sad.StableShuffle(card.Owner.RunState.Rng.CombatCardSelection);foreach(var item in sad.Take(I("count")))await CardCmd.Transform(item,State.CreateCard<BetterCardsFool_113_Joy>(card.Owner));}break;
                 case "GainArrowSlots":for(var i=0;i<I("count");i++)ArrowCmd.GainArrowSlot(card.Owner);break;
                 case "ShootSplashActualDamage":await ShootSplash(N("amount"));break;

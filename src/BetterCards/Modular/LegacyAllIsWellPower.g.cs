@@ -19,7 +19,7 @@ public sealed class BetterCardsFool_113_AllIsWellPower : PowerModel
 
 	protected override IEnumerable<IHoverTip> ExtraHoverTips => new IHoverTip[2]
 	{
-		HoverTipFactory.FromCard<BetterCardsFool_113_Sadness>(),
+		SadnessToken.Tip(),
 		HoverTipFactory.Static(StaticHoverTip.Block)
 	};
 
@@ -27,7 +27,7 @@ public sealed class BetterCardsFool_113_AllIsWellPower : PowerModel
 
 	public override async Task AfterCardGeneratedForCombat(CardModel card, Player? creator)
 	{
-		if (creator != null && creator.Creature == base.Owner && card is BetterCardsFool_113_Sadness)
+		if (creator != null && creator.Creature == base.Owner && SadnessToken.Is(card))
 		{
 			Flash();
 			await CreatureCmd.GainBlock(base.Owner, base.Amount, ValueProp.Unpowered, null);

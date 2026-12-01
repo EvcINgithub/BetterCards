@@ -13,9 +13,9 @@ internal sealed partial class ModularEditorOverlay
     internal static string TargetLabel(EffectTarget target)=>target switch{
         EffectTarget.Self=>"自身",EffectTarget.SelectedEnemy=>"指定敌人",EffectTarget.RandomEnemy=>"随机敌人",
         EffectTarget.AllEnemies=>"所有敌人",EffectTarget.SelectedAlly=>"指定队友",EffectTarget.AllAllies=>"所有玩家",_=>target.ToString()};
-    private static string TimingLabel(EffectTiming timing)=>timing switch{
+    private static string TimingLabel(TemplateSpec spec)=>spec.Id=="History105.Wither"?"回合结束时在手牌中":spec.Timing switch{
         EffectTiming.OnPlay=>"打出",EffectTiming.OnDraw=>"抽到时",EffectTiming.OnDiscard=>"丢弃时",EffectTiming.OnExhaust=>"消耗时",
-        EffectTiming.OnRetain=>"保留时",EffectTiming.Persistent=>"持续效果",EffectTiming.CardRule=>"被动规则",_=>timing.ToString()};
+        EffectTiming.OnRetain=>"保留时",EffectTiming.Persistent=>"持续效果",EffectTiming.CardRule=>"被动规则",_=>spec.Timing.ToString()};
     private static readonly Lazy<Dictionary<string,string>> EffectNames=new(BuildEffectNames);
     private static Dictionary<string,string> BuildEffectNames()
     {
@@ -97,7 +97,7 @@ internal sealed partial class ModularEditorOverlay
             var title=ModuleTitle(spec);var text=ModuleLabel(spec);
             var version=spec.Id.StartsWith("History")?"[0."+spec.Id.Split('.')[0][7..]+"] ":spec.Id.StartsWith("Legacy099.")?"[0.99] ":"";
             var owner=BetterCards.Extensions.ActionExtensions.Get(spec.Id)?.Owner;
-            var heading=$"{version}{title} · {TimingLabel(spec.Timing)}"+(owner==null?"":" · "+owner.Name+" "+owner.Version);
+            var heading=$"{version}{title} · {TimingLabel(spec)}"+(owner==null?"":" · "+owner.Name+" "+owner.Version);
             var summary=text.StartsWith("[0.99]")?text[6..].TrimStart():text;
             if(summary.StartsWith(title+"：",StringComparison.Ordinal))summary=summary[(title.Length+1)..];
             return (spec.Id,Title:title,Heading:heading,Summary:summary,Tags:ModuleCategories(spec),Index:WorkshopSearch.Index(heading+" "+spec.Id+" "+text+" "+string.Join(" ",spec.Parameters.Select(p=>EffectParameterLabel(spec,p)))));

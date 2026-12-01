@@ -4,7 +4,7 @@ public sealed partial class ConfigurationProfiles
     public void ReconcileCatalog(IReadOnlyList<ConfigurationProfile> desired,IReadOnlyDictionary<string,List<CardConfiguration>> legacy)
     {
         var current=Read();var kept=new List<ConfigurationProfile>();var selected=current.SelectedId;
-        string Rules(CardConfiguration c)=>ConfigurationJson.Write(c);
+        string Rules(CardConfiguration c)=>ConfigurationJson.Write(c with{RequiredSpecialCards=null});
         var desiredRules=desired.ToDictionary(p=>p.Id,p=>Rules(p.Configuration));
         foreach(var profile in current.Profiles){
             if(!legacy.ContainsKey(profile.Id)&&!desiredRules.ContainsKey(profile.Id)){kept.Add(profile);continue;}

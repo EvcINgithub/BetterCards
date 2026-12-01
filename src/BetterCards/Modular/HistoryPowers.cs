@@ -46,7 +46,7 @@ public sealed class BetterCardsHistory_101_SwordSagePower:PowerModel
     public override PowerStackType StackType=>PowerStackType.Counter;
     private void AddHits(CardModel card,decimal amount)
     {
-        if(card.Owner!=Owner.Player||card is not FoolPrototypeCard modular||!RoleResources.Is(card,"SovereignBlade"))return;
+        if(card.Owner!=Owner.Player||card is not FoolPrototypeCard modular||!ModularCardTags.IsModularBlade(card))return;
         foreach(var e in modular.ActiveEffects.Where(e=>e.Template=="Role.SovereignBlade.0"))
             modular.ForRoleEffects("SovereignBlade",()=>modular.R_SovereignBlade_SetRepeats(modular.Value(e,"HitCount")+amount),e.InstanceId);
     }

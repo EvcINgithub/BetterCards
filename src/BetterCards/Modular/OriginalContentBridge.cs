@@ -25,7 +25,18 @@ internal static class ModularEmotionItemBridge
     [HarmonyTranspiler]private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {
         foreach(var instruction in instructions){
-            if(instruction.operand is MethodInfo method && method.IsGenericMethod && method.GetGenericArguments().Any(t=>Map(t)!=t))
+            if (instruction.operand is MethodInfo call && call.IsGenericMethod &&
+                call.GetGenericArguments().Contains(typeof(Sadness)) && call.Name is "CreateCard" or "FromCard")
+            {
+                instruction.opcode = System.Reflection.Emit.OpCodes.Call;
+                instruction.operand = AccessTools.Method(typeof(SadnessToken), call.Name == "CreateCard" ? nameof(SadnessToken.Create) : nameof(SadnessToken.Tip));
+            }
+            else if (instruction.opcode == System.Reflection.Emit.OpCodes.Isinst && Equals(instruction.operand, typeof(Sadness)))
+            {
+                instruction.opcode = System.Reflection.Emit.OpCodes.Call;
+                instruction.operand = AccessTools.Method(typeof(SadnessToken), nameof(SadnessToken.Match));
+            }
+            else if(instruction.operand is MethodInfo method && method.IsGenericMethod && method.GetGenericArguments().Any(t=>Map(t)!=t))
                 instruction.operand=method.GetGenericMethodDefinition().MakeGenericMethod(method.GetGenericArguments().Select(Map).ToArray());
             else if(instruction.operand is Type type)instruction.operand=Map(type);
             yield return instruction;

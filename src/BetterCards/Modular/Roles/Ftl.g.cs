@@ -19,13 +19,16 @@ using System;
 using Void = MegaCrit.Sts2.Core.Models.Cards.Void;
 namespace BetterCards.Modular;
 public abstract partial class FoolPrototypeCard {
+private bool FtlCanDraw(EffectDefinition effect) =>
+    CombatManager.Instance.History.CardPlaysFinished.Count(play => play.HappenedThisTurn(CombatState) && play.CardPlay.Player == Owner) < (int)Value(effect,"PlayMax");
 internal async Task R_Ftl_Play0(PlayerChoiceContext choiceContext, CardPlay cardPlay) {
 await DamageCmd.Attack(RoleVars("Ftl").Damage.BaseValue).FromCard(this, cardPlay).Targeting(cardPlay.Target)
 			.WithHitFx("vfx/vfx_attack_slash")
 			.Execute(choiceContext);
 }
 internal async Task R_Ftl_Play1(PlayerChoiceContext choiceContext, CardPlay cardPlay) {
-if (R_Ftl_CanDrawCard)
+if (FtlCanDraw(RoleEffect("Ftl")))
+
 		{
 			await CardPileCmd.Draw(choiceContext, RoleVars("Ftl").Cards.BaseValue, base.Owner);
 		}
@@ -37,13 +40,5 @@ private IEnumerable<DynamicVar> R_Ftl_Vars => new DynamicVar[3]
 		new IntVar("PlayMax", 3m),
 		new CardsVar(1)
 	};
-private bool R_Ftl_CanDrawCard
-	{
-		get
-		{
-			int num = CombatManager.Instance.History.CardPlaysFinished.Count((CardPlayFinishedEntry e) => e.HappenedThisTurn(base.CombatState) && e.CardPlay.Player == base.Owner);
-			return num < RoleVars("Ftl")["PlayMax"].IntValue;
-		}
-	}
 }
 public sealed class BetterCardsRole_114_Ftl():FoolPrototypeCard(RoleCatalog.Card("Ftl")) {  }

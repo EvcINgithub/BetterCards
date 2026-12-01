@@ -20,15 +20,22 @@ static class HistoryExtraSmoke
  internal static async Task Run()
  {
   int n=0;void Check(bool ok,string why){if(!ok)throw new Exception("History extras: "+why);n++;}
+  void CheckWitherText(FoolPrototypeCard card,int damage)
+  {
+   var text=WordingExport.Plain(card.GetDescriptionForPile(PileType.Hand));
+   Check(text.Contains($"在你的回合结束时，如果这张牌在你的手牌中，你受到{damage}点伤害。") && !text.Contains("沙漏怪"),"Wither description: "+text);
+  }
   foreach(var version in new[]{105,109,113,114}){
    ModularRuntime.SelectProfile("builtin-history-"+version);
    using(var b=new RoleMechanismSmoke.Battle("extras"+version)){
     var monster=ModelDb.Monster<Aeonglass>().ToMutable();var creature=b.State.CreateCreature(monster,CombatSide.Enemy,null);b.State.AddCreature(creature);
     var wither=b.Add("Wither");
+    CheckWitherText(wither,version==105?2:3);
     await (Task)AccessTools.Method(typeof(Aeonglass),"IncreasingIntensityMove").Invoke(monster,[new Creature[]{b.Player.Creature}])!;
     Check(wither.Value(wither.ActiveEffects.Single(),"amount")== (version==105?2:6),"Wither existing escalation "+version);
     var generated=b.Player.PlayerCombatState!.AllCards.OfType<FoolPrototypeCard>().Where(c=>c.Definition.Replaces=="CARD.WITHER").ToArray();
     Check(generated.Length>1&&generated.All(c=>c.Value(c.ActiveEffects.Single(),"amount")== (version==105?2:6)),"Wither generated escalation "+version);
+    foreach(var card in generated)CheckWitherText(card,version==105?2:6);
     var loaded=(FoolPrototypeCard)CardModel.FromSerializable(wither.ToSerializable());Check(loaded.Value(loaded.ActiveEffects.Single(),"amount")==wither.Value(wither.ActiveEffects.Single(),"amount"),"Wither save growth");
     b.Reset();PileType.Hand.GetPile(b.Player).AddInternal(wither,silent:true);var hp=b.Player.Creature.CurrentHp;await wither.OnTurnEndInHandWrapper(b.Context);Check(hp-b.Player.Creature.CurrentHp==(version==105?2:6),"Wither end-turn damage");
     if(version==105)continue;
@@ -42,6 +49,21 @@ static class HistoryExtraSmoke
     b.Reset();var quest=b.Player.RunState.CreateCard<Dowsing>(b.Player);PileType.Deck.GetPile(b.Player).AddInternal(quest,silent:true);await CardCmd.TransformTo<Abundance>(quest);
     Check(b.Player.Deck.Cards.Any(c=>c is FoolPrototypeCard f&&f.Definition.Replaces=="CARD.ABUNDANCE"),"Dowsing native transformation boundary");
     if(version<113)continue;
+    foreach(var upgraded in new[]{false,true}){
+     var damage=version==113?1:upgraded?3:2;
+     var goldStep=version==113?(upgraded?10:20):25;
+     var expectedText=version==113?$"每拥有{goldStep}金币，就命中一次，每次造成{damage}点伤害。":$"造成{damage}点伤害。每拥有25金币，就额外命中一次。";
+     foreach(var gold in new[]{0,goldStep-1,goldStep,2*goldStep}){
+      b.Reset();b.Player.Gold=gold;
+      var coins=b.Add("MyShinies",PileType.Play);if(upgraded)coins.UpgradeInternal(true);
+      var effect=coins.ActiveEffects.Single();
+      Check(WordingExport.Plain(coins.GetDescriptionForPile(PileType.Hand))==expectedText,"My Shinies card text "+version);
+      Check(FoolPrototypeCatalog.Modules.Registry.Get(effect.Template).Describe(effect,coins.CurrentUpgradeLevel)==expectedText,"My Shinies workshop text "+version);
+      var hits=(version==113?0:1)+gold/goldStep;
+      hp=b.Enemy.CurrentHp;await b.Play(coins);
+      Check(hp-b.Enemy.CurrentHp==damage*hits,"My Shinies damage for "+gold+" gold in "+version);
+     }
+    }
     b.Reset();var mythic=(MythicFormPower)(await PowerCmd.Apply<MythicFormPower>(b.Context,b.Player.Creature,25,b.Player.Creature,null))!;await mythic.BeforeHandDraw(b.Player,b.Context,b.State);
     Check(b.Player.PlayerCombatState.AllCards.Count()>0&&b.Player.PlayerCombatState.AllCards.All(c=>c is FoolPrototypeCard),"Native tarot generator escaped profile");
     foreach(var canonical in TarotCards.All)Check(SpecialBridge.Convert(canonical) is FoolPrototypeCard,"Tarot conversion "+canonical.Id);

@@ -35,7 +35,7 @@ internal static partial class ModularRuntime
     internal static ModularCardDefinition Resolve(ModularCardDefinition original)=>_definitions?.GetValueOrDefault(original.Id) ?? original with {Name=DefaultTitles.Names.GetValueOrDefault(original.Replaces??"")??original.Name};
     internal static bool IsDefaultName(ModularCardDefinition card)=>_defaults?.Cards.FirstOrDefault(c=>c.Id==card.Id)?.Name==card.Name || _legacyDefaults?.Cards.FirstOrDefault(c=>c.Id==card.Id)?.Name==card.Name;
     internal static CardConfiguration Defaults=>ConfigurationJson.Read<CardConfiguration>(ConfigurationJson.Write(_defaults ?? throw new InvalidOperationException("Models not loaded.")));
-    internal static CardConfiguration Draft=>ConfigurationJson.Read<CardConfiguration>(ConfigurationJson.Write(_draft ?? throw new InvalidOperationException("Models not loaded.")));
+    internal static CardConfiguration Draft=>CardDependencies.PinSpecials(ConfigurationJson.Read<CardConfiguration>(ConfigurationJson.Write(_draft ?? throw new InvalidOperationException("Models not loaded."))));
     internal static IReadOnlyList<FoolPrototypeCard> Cards=>_definitions!=null?_definitions.Keys.Select(id=>(FoolPrototypeCard)ModelDb.GetById<CardModel>(ModelId.Deserialize(id))).ToArray():CardTypes.Select(t=>(FoolPrototypeCard)ModelDb.GetById<CardModel>(ModelDb.GetId(t))).ToArray();
 
     internal static void Initialize()
@@ -79,6 +79,8 @@ internal static partial class ModularRuntime
                 if(card.StartingCopies>0 && card.RewardPool is not ("Fool" or "Ironclad" or "Silent" or "Regent" or "Necrobinder" or "Defect"))errors.Add("初始牌数量需要指定角色牌池："+card.Name);
             }
             errors.AddRange(CardDependencies.Validate(config));
+            // Keep incompatible legacy entries in the library so other profiles remain usable.
+            if(!allowUnavailableExtensions)errors.AddRange(CardDependencies.ValidateUniqueSpecials(config));
         }
         var pools=new[]{"Fool","Ironclad","Silent","Regent","Necrobinder","Defect","Colorless","Curse","Status","Token","Event"};
         foreach(var card in config.Cards??[])if(!pools.Contains(card.VisualPool)||!pools.Contains(card.RewardPool))errors.Add("未知颜色或奖励牌池："+card.Id);
@@ -86,7 +88,7 @@ internal static partial class ModularRuntime
     }
     internal static void SaveDraft(CardConfiguration config)
     {
-        ValidateComplete(config);_profiles.Save(config);_draft=_profiles.Selected.Configuration;
+        config=CardDependencies.PinSpecials(config);ValidateComplete(config);_profiles.Save(config);_draft=_profiles.Selected.Configuration;
         if(Active==null)Activate(_draft);
     }
     internal static void Start(string runId)
@@ -116,6 +118,7 @@ internal static partial class ModularRuntime
             var original=ModelDb.GetByIdOrNull<CardModel>(ModelId.Deserialize(definition.Replaces!));
             if(original!=null)AccessTools.Field(typeof(CardModel),"_pool").SetValue(original,Pool(definition.RewardPool));
         }
+        SadnessToken.Select(config);
         _definitions=config.Cards.ToDictionary(c=>c.Id,StringComparer.Ordinal);
         _coveredOriginals=CoveredOriginals(config);
         foreach(var type in CardTypes){ModelDb.Remove(type);ModelDb.Inject(type);}

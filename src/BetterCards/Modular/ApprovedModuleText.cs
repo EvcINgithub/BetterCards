@@ -12,9 +12,9 @@ internal static partial class ApprovedModuleText
     internal static string? Describe(EffectDefinition effect, Func<string,string> number, Func<string,decimal> value, bool cardText)
     {
         if(!Entries.TryGetValue(effect.Template+"|"+effect.Target,out var entry))return null;
-        // Preserve descriptions for non-default modes omitted from the review's sample,
-        // such as upgraded tarot generation and monster-assigned Wither growth.
-        if(entry.HiddenDefaults.Any(p=>value(p.Key)!=p.Value))return null;
+        // Wither's card face reports the current damage. Its growth rule belongs in the editor.
+        bool showHiddenModes = !cardText || effect.Template != "History105.Wither";
+        if(showHiddenModes && entry.HiddenDefaults.Any(p=>value(p.Key)!=p.Value))return null;
         if(effect.Numbers.ContainsKey("amount") && value("amount")<0 &&
             (effect.Template.StartsWith("RolePower.")||effect.Template.StartsWith("Apply.")))return null;
         return Tokens.Replace(entry.Text,match=>{

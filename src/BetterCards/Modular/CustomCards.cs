@@ -49,8 +49,12 @@ internal static class CustomCards
         }finally{Constructing=null;if(carrier!=null)db[CarrierId]=carrier;else ModelDb.Inject(typeof(BetterCardsDynamicCard));}
     }
     internal static ModularCardDefinition New(string pool="Colorless")=>Placeholder with{Id=Prefix+Guid.NewGuid().ToString("N").ToUpperInvariant(),Name="新卡牌",Rarity="Common",VisualPool=pool,RewardPool=pool,Effects=[]};
-    internal static ModularCardDefinition Copy(ModularCardDefinition source)=>ConfigurationJson.Read<ModularCardDefinition>(ConfigurationJson.Write(source)) with{
-        Id=Prefix+Guid.NewGuid().ToString("N").ToUpperInvariant(),Replaces=null,SourceCard=source.SourceCard??source.Replaces,Name=source.Name+"（副本）",StartingCopies=0};
+    internal static ModularCardDefinition Copy(ModularCardDefinition source)
+    {
+        if(!CardDependencies.CanCopy(source))throw new InvalidDataException(CardDependencies.CopyReason(source));
+        return ConfigurationJson.Read<ModularCardDefinition>(ConfigurationJson.Write(source)) with{
+        Tags=source.Tags.Where(t => t != "Sadness").ToList(),Id=Prefix+Guid.NewGuid().ToString("N").ToUpperInvariant(),Replaces=null,SourceCard=source.SourceCard??source.Replaces,Name=source.Name+"（副本）",StartingCopies=0};
+    }
 }
 [HarmonyPatch(typeof(ModelDb),"get_All")]
 internal static class StableCustomTypeCatalogPatch

@@ -2,9 +2,41 @@ using BetterCards.Core;
 namespace BetterCards.Modular;
 internal static class CardDependencies
 {
+    private static readonly Lazy<HashSet<string>> UniqueSpecials=new(()=>RoleCatalog.SpecialActions.Concat(RoleCatalog.HistoryExtraActions)
+        .Where(a=>a.Pool is "Event" or "Curse" or "Status").Select(a=>a.Name).Distinct()
+        .Select(name=>RoleCatalog.Native(name).Id.ToString())
+        .Concat(SpecialDependencies.Sources.Where(p=>p.Value.Contains("怪物")).Select(p=>"CARD."+p.Key))
+        .Concat(["CARD.WITHER","CARD.AMNESIA","CARD.ABUNDANCE"]).ToHashSet(StringComparer.Ordinal));
+
+    internal static bool IsUniqueSpecial(string? original)=>original!=null && UniqueSpecials.Value.Contains(original);
+    internal static bool CanCopy(ModularCardDefinition card)=>!IsUniqueSpecial(card.Replaces)&&!IsUniqueSpecial(card.SourceCard);
+    internal static string CopyReason(ModularCardDefinition card)=>$"「{card.Name}」是受保护的唯一牌，不能复制为独立新牌。跨方案请使用覆盖对应卡牌。";
+
+    internal static CardConfiguration PinSpecials(CardConfiguration config)
+    {
+        var covered=ModularRuntime.CoveredOriginals(config);
+        var required=(config.RequiredSpecialCards??[]).Concat((config.Cards??[]).Select(c=>c?.Replaces).OfType<string>()
+            .Where(id=>IsUniqueSpecial(id)&&!covered.Contains(id))).Distinct().Order(StringComparer.Ordinal).ToArray();
+        return config with{RequiredSpecialCards=required.Length==0?null:required};
+    }
+
+    internal static IEnumerable<string> ValidateUniqueSpecials(CardConfiguration config)
+    {
+        var present=config.Cards.Select(c=>c.Replaces).OfType<string>().ToHashSet();
+        var required=ModularRuntime.CoveredOriginals(config).Where(IsUniqueSpecial).Concat(config.RequiredSpecialCards??[]).Distinct();
+        foreach(var id in required){
+            if(!IsUniqueSpecial(id)){yield return $"无效的特殊牌保护身份：{id}";continue;}
+            if(!present.Contains(id))yield return $"方案缺少受保护的唯一牌：{RoleText.Titles.GetValueOrDefault(id[5..],id)}。请恢复其定义。";
+        }
+        foreach(var c in config.Cards.Where(c=>IsUniqueSpecial(c.SourceCard)&&c.SourceCard!=c.Replaces))
+            yield return $"「{c.Name}」引用了受保护的唯一牌 {c.SourceCard}，不能作为独立副本。";
+    }
+
     internal static string? DeletionReason(CardConfiguration config,ModularCardDefinition card)
     {
+        if(IsUniqueSpecial(card.Replaces))return "受保护的唯一牌。可编辑或跨方案覆盖，不能删除或创建独立副本。";
         if(card.Replaces is not {} original||!ModularRuntime.CoveredOriginals(config).Contains(original))return null;
+        if (original=="CARD.SADNESS" && config.Cards.Any(c => c.Id!=card.Id && c.Tags.Contains("Sadness"))) return null;
         var id=original.Replace("CARD.","");
         return new[]{"SHIV","SOUL","SOVEREIGN_BLADE","JOY","SADNESS"}.Concat(SpecialDependencies.FixedTargets).Contains(id)
             ? "被"+SpecialDependencies.Sources.GetValueOrDefault(id,"原版药水、遗物或角色机制")+"固定引用。可修改效果或关闭奖励，但不能删除定义。":null;
@@ -24,6 +56,7 @@ internal static class CardDependencies
     internal static IEnumerable<string> Validate(CardConfiguration config)
     {
         var present=config.Cards.Where(c=>c!=null&&c.Replaces!=null).Select(c=>c.Replaces!).ToHashSet();
+        if (config.Cards.Any(c => c.Tags.Contains("Sadness"))) present.Add("CARD.SADNESS");
         var covered=ModularRuntime.CoveredOriginals(config);
         foreach(var card in config.Cards.Where(c=>c?.Effects!=null))foreach(var effect in card.Effects.Where(e=>e!=null)){
             var required=Required.GetValueOrDefault(effect.Template,[]).AsEnumerable();

@@ -207,6 +207,10 @@ internal sealed partial class ModularEditorOverlay
                 hangTag.Disabled=ModularCardTags.InheritedHang(card,level);
                 hangTag.SetPressedNoSignal(hangTag.Disabled||card.Tags.Contains("Hang"));
             }
+            if (_tags.TryGetValue("SovereignBlade", out var bladeTag)) {
+                bladeTag.Disabled = ModularCardTags.InheritedBlade(card, level);
+                bladeTag.SetPressedNoSignal(bladeTag.Disabled || card.Tags.Contains("SovereignBlade"));
+            }
             var rules=PlainWorkshopText(_liveCard.CardView!.Model!.GetDescriptionForPile(MegaCrit.Sts2.Core.Entities.Cards.PileType.None));
             _compactDescription.Text=rules.ReplaceLineEndings(" ");_compactDescription.TooltipText=rules;
             UpdateEffectComparisons(card);

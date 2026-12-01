@@ -48,7 +48,6 @@ set('RetainHandAfterWahOrCho','如果你拥有哇 旋律或啾 旋律，则{amou
 set('Role.Amnesia.0','本回合，少抽{AmnesiaPower:twice}张牌并失去{AmnesiaPower}点能量。');
 set('Role.Claw.0','造成{Damage}点伤害。\n本场战斗中，你所有牌上的爪击动作伤害增加{Increase}点。');
 set('Role.CompileDriver.1','你每有一种不同的充能球，就抽{CalculationExtra:one}张牌。{CalculationBase:extraDraw}');
-set('Role.MyShinies.0','造成{Damage}点伤害。你每拥有{Gold}金币，就额外命中{CalculationExtra:one}次。{CalculationBase:extraHits}');
 set('Role.Normality.0','你在本回合不能打出超过{CalculationBase}张牌。');
 set('Role.Radiate.0','你在本回合每获得一点★，此牌就对所有敌人造成{Damage}点伤害{CalculationExtra:one}次。{CalculationBase:extraHits}');
 set('Role.HelixDrill.0','在本回合中，这张牌以外使用的每个⚡，都会使此牌造成{Damage}点伤害{CalculationExtra:one}次。{CalculationBase:extraHits}');
@@ -102,6 +101,8 @@ for(const p of rows){
  const parameters=Object.fromEntries([...sample.matchAll(/([A-Za-z][A-Za-z0-9_]*)=(-?\d+(?:\.\d+)?)/g)].map(m=>[m[1],Number(m[2])]));
  const name=note.match(/效果名改为：(.+?)(?:；|$)/)?.[1]?.replace(/（避免.*$/,'');
  if(name)names[id]=name;
+ // Its historical and current versions use different base hit counts and share a runtime formatter.
+ if(id==='Role.MyShinies.0')continue;
  const body=note.match(/(?:卡面改为|卡面后半句同步与原版一致)：([\s\S]*)/)?.[1]?.replace(/。（[\s\S]*$/,'。').replaceAll('<br>','\n');
  if(!body){if(!name&&!id.endsWith('ScienceRider')&&id!=='Role.MadScience.1')errors.push(id+': unparsed note');continue;}
  let text=manual.get(id);

@@ -19,17 +19,23 @@ internal static class ProfileComposition
         var covered=ModularRuntime.CoveredOriginals(config);
         var cards=ConfigurationJson.Read<CardConfiguration>(ConfigurationJson.Write(config)).Cards;
         var defaults=HistoricalProfiles.Read().Single(p=>p.Id=="builtin-history-114").Document.Configuration;
-        foreach(var card in defaults.Cards)if(card.Replaces!=null&&!covered.Contains(card.Replaces)&&!cards.Any(c=>c.Id==card.Id||c.Replaces==card.Replaces))cards.Add(card);
+        foreach(var card in defaults.Cards){
+            if(config.Scope=="AllCards" && CardDependencies.IsUniqueSpecial(card.Replaces))continue;
+            if(card.Replaces!=null&&!covered.Contains(card.Replaces)&&!cards.Any(c=>c.Id==card.Id||c.Replaces==card.Replaces))cards.Add(card);
+        }
         return config with{Scope="AllCards",Cards=cards};
     }
     internal static CardConfiguration Compose(CardConfiguration baseline,CardConfiguration source,IReadOnlySet<string> sections)
     {
         if(sections.Count==0||sections.Any(s=>!Sections.Contains(s)))throw new InvalidDataException("请至少选择一个要复制的角色或公共牌池。");
         var target=Expand(baseline);var incoming=Expand(source).Cards.Where(c=>sections.Contains(Section(c))).ToList();
-        var remaining=target.Cards.Where(c=>!sections.Contains(Section(c))).ToList();
+        var incomingOriginals=incoming.Select(c=>c.Replaces).OfType<string>().ToHashSet();
+        var remaining=target.Cards.Where(c=>!sections.Contains(Section(c))
+            || CardDependencies.IsUniqueSpecial(c.Replaces)&&!incomingOriginals.Contains(c.Replaces!)).ToList();
         foreach(var card in incoming)if(remaining.Any(c=>c.Id==card.Id||(card.Replaces!=null&&c.Replaces==card.Replaces)))
             throw new InvalidDataException("「"+card.Name+"」与保留部分的卡牌身份冲突。请同时选择其所在角色或先调整卡牌归属。");
         var result=target with{RuleVersion=sections.Contains("Fool")?source.RuleVersion:baseline.RuleVersion,Cards=remaining.Concat(incoming).ToList()};
+        result=CardDependencies.PinSpecials(result);
         ModularRuntime.ValidateComplete(result);
         return ConfigurationJson.Read<CardConfiguration>(ConfigurationJson.Write(result));
     }

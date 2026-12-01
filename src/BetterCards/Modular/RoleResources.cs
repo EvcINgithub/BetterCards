@@ -64,16 +64,22 @@ internal static class RoleTokens
 }
 internal static class RoleForge
 {
-    internal static bool IsBlade(CardModel card)=>card is SovereignBlade || RoleResources.Is(card,"SovereignBlade");
+    internal static bool IsBlade(CardModel card)=>card is SovereignBlade || ModularCardTags.IsModularBlade(card);
+    internal static bool HandlesForge(Player player) =>
+        RoleResources.Enabled("SovereignBlade") || player.PlayerCombatState?.AllCards.Any(ModularCardTags.IsModularBlade) == true;
+
     internal static async Task<IEnumerable<CardModel>> Forge(decimal amount,Player player,AbstractModel? source)
     {
-        if(!RoleResources.Enabled("SovereignBlade"))return await ForgeCmd.Forge(amount,player,source);
+        if(!HandlesForge(player))return await ForgeCmd.Forge(amount,player,source);
         if(CombatManager.Instance.IsOverOrEnding)return [];
         var all=player.PlayerCombatState!.AllCards.Where(c=>!c.IsDupe && IsBlade(c)).ToList();
         var available=all.Where(c=>c.Pile?.Type!=PileType.Exhaust).ToList();
         if(available.Count==0){
-            var blade=(FoolPrototypeCard)player.Creature.CombatState!.CreateCard(ModularRuntime.Replace(RoleCatalog.Native("SovereignBlade")),player);
-            if(blade.HasSovereignModule)blade.R_SovereignBlade_CreatedThroughForge=true;
+            var blade=player.Creature.CombatState!.CreateCard(ModularRuntime.Replace(RoleCatalog.Native("SovereignBlade")),player);
+            if(blade is FoolPrototypeCard modular && modular.HasSovereignModule)
+                modular.ForRoleEffects("SovereignBlade", () => modular.R_SovereignBlade_CreatedThroughForge = true);
+            else if(blade is SovereignBlade native)
+                native.CreatedThroughForge = true;
             await CardPileCmd.AddGeneratedCardToCombat(blade,PileType.Hand,player);available.Add(blade);all.Add(blade);
         }
         foreach(var card in all){
@@ -110,8 +116,8 @@ internal static class RoleNativeForgePatch
 {
     // Native powers/relics ignore this typed return value; modular card modules call RoleForge directly.
     [HarmonyPrefix] private static bool Prefix(decimal amount,Player player,AbstractModel? source,ref Task<IEnumerable<SovereignBlade>> __result)
-    {if(!RoleResources.Enabled("SovereignBlade"))return true;__result=Run(amount,player,source);return false;}
-    private static async Task<IEnumerable<SovereignBlade>> Run(decimal amount,Player player,AbstractModel? source){await RoleForge.Forge(amount,player,source);return [];}
+    {if(!RoleForge.HandlesForge(player))return true;__result=Run(amount,player,source);return false;}
+    private static async Task<IEnumerable<SovereignBlade>> Run(decimal amount,Player player,AbstractModel? source)=> (await RoleForge.Forge(amount,player,source)).OfType<SovereignBlade>();
 }
 [HarmonyPatch(typeof(PotOfGhouls),"OnUse")]
 internal static class RoleGhoulPotionPatch
@@ -124,7 +130,7 @@ internal static class RoleSoulboundPatch
 {
     [HarmonyPrefix] private static bool Prefix(SoulboundPower __instance,CardModel card,Player? creator,ref Task __result)
     {
-        if(!RoleResources.Is(card,"Soul"))return true;
+        if(card is not FoolPrototypeCard || !ModularCardTags.IsSoul(card))return true;
         __result=Run(__instance,creator);return false;
     }
     private static async Task Run(SoulboundPower power,Player? creator)
@@ -147,7 +153,7 @@ internal static class RoleTokenRecognitionPatch
             yield return state==null?method:AccessTools.Method(state,"MoveNext");
         }
     }
-    internal static object? Soul(object? value)=>value is MegaCrit.Sts2.Core.Models.Cards.Soul || value is CardModel c && RoleResources.Is(c,"Soul")?value:null;
+    internal static object? Soul(object? value)=>value is CardModel c && ModularCardTags.IsSoul(c)?value:null;
     internal static object? Blade(object? value)=>value is CardModel c && RoleForge.IsBlade(c)?value:null;
     [HarmonyTranspiler] private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {
@@ -161,11 +167,11 @@ internal static class RoleTokenRecognitionPatch
 internal static class RoleSwordSageAddPatch
 {
     [HarmonyPostfix] private static void Postfix(SwordSagePower __instance,CardModel card,int amount)
-    {if(card.Owner==__instance.Owner.Player && RoleResources.Is(card,"SovereignBlade"))card.BaseReplayCount+=amount;}
+    {if(card.Owner==__instance.Owner.Player && ModularCardTags.IsModularBlade(card))card.BaseReplayCount+=amount;}
 }
 [HarmonyPatch(typeof(SwordSagePower),nameof(SwordSagePower.AfterRemoved))]
 internal static class RoleSwordSageRemovePatch
 {
     [HarmonyPostfix] private static void Postfix(SwordSagePower __instance,Creature oldOwner)
-    {foreach(var c in oldOwner.Player?.PlayerCombatState?.AllCards??[])if(RoleResources.Is(c,"SovereignBlade"))c.BaseReplayCount-=__instance.Amount;}
+    {foreach(var c in oldOwner.Player?.PlayerCombatState?.AllCards??[])if(ModularCardTags.IsModularBlade(c))c.BaseReplayCount-=__instance.Amount;}
 }

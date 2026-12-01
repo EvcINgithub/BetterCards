@@ -17,7 +17,7 @@ public sealed class RunConfiguration
     private string? _fingerprint;
     public string Fingerprint => _fingerprint??=GameplayFingerprint(Read());
     public static string GameplayFingerprint(CardConfiguration configuration) => Digest(ConfigurationJson.Write(configuration with {
-        RuleVersion="0.114", Cards=configuration.Cards.Select(c=>c with {Artwork=null}).ToList()
+        RuleVersion="0.114", RequiredSpecialCards=null, Cards=configuration.Cards.Select(c=>c with {Artwork=null}).ToList()
     }));
     // Always return a new graph: editors cannot mutate the active run by sharing a List/Dictionary.
     public CardConfiguration Read() => ConfigurationJson.Read<CardConfiguration>(_envelope.ConfigurationJson);

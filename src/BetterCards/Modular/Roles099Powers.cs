@@ -93,7 +93,7 @@ public sealed class BetterCardsRoles_099_SwordSagePower:PowerModel
     public override PowerStackType StackType=>PowerStackType.Counter;
     private void AddHits(CardModel card,decimal amount)
     {
-        if(card.Owner!=Owner.Player||card is not FoolPrototypeCard modular||!RoleResources.Is(card,"SovereignBlade"))return;
+        if(card.Owner!=Owner.Player||card is not FoolPrototypeCard modular||!ModularCardTags.IsModularBlade(card))return;
         foreach(var e in modular.ActiveEffects.Where(e=>e.Template=="Role.SovereignBlade.0"))
             modular.ForRoleEffects("SovereignBlade",()=>modular.R_SovereignBlade_SetRepeats(modular.Value(e,"HitCount")+amount),e.InstanceId);
     }
@@ -107,7 +107,7 @@ public sealed class BetterCardsRoles_099_SwordSagePower:PowerModel
     public override Task AfterRemoved(Creature oldOwner)
     {
         foreach(var card in oldOwner.Player?.PlayerCombatState?.AllCards??[]){
-            if(card is not FoolPrototypeCard modular||!RoleResources.Is(card,"SovereignBlade"))continue;
+            if(card is not FoolPrototypeCard modular||!ModularCardTags.IsModularBlade(card))continue;
             foreach(var e in modular.ActiveEffects.Where(e=>e.Template=="Role.SovereignBlade.0"))
                 modular.ForRoleEffects("SovereignBlade",()=>modular.R_SovereignBlade_SetRepeats(modular.Value(e,"HitCount")-Amount),e.InstanceId);
         }
@@ -116,7 +116,7 @@ public sealed class BetterCardsRoles_099_SwordSagePower:PowerModel
     public override bool TryModifyEnergyCostInCombat(CardModel card,decimal originalCost,out decimal modifiedCost)
     {
         modifiedCost=originalCost;
-        if(card.Owner!=Owner.Player||!RoleResources.Is(card,"SovereignBlade"))return false;
+        if(card.Owner!=Owner.Player||!ModularCardTags.IsModularBlade(card))return false;
         modifiedCost+=Amount;return true;
     }
 }

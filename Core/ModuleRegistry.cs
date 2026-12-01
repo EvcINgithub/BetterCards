@@ -39,6 +39,9 @@ public sealed class ModuleRegistry
         if(config.Scope is not (null or "AllCharacters" or "AllCharactersWithColorless" or "AllCards"))errors.Add("Unsupported configuration scope.");
         // RuleVersion is retained as legacy catalog metadata. Effects carry historical behavior.
         if (config.Cards is null) return ["cards must not be null."];
+        var sadnessCards = config.Cards.Where(c => c?.Tags?.Contains("Sadness") == true).ToList();
+        if (sadnessCards.Count > 1)
+            errors.Add("每套方案最多指定一种悲伤牌，请只保留一张的「悲伤」标签：" + string.Join("、", sadnessCards.Select(c => c.Name)));
         var ids = new HashSet<string>(StringComparer.Ordinal);
         var replaces = new HashSet<string>(StringComparer.Ordinal);
         foreach (var card in config.Cards)
@@ -100,7 +103,7 @@ public sealed class ModuleRegistry
                     .Select(x => x.Target).Where(x => x is EffectTarget.SelectedEnemy or EffectTarget.SelectedAlly).Distinct();
                 if (targets.Count() > 1) errors.Add($"{p}: conflicting manual targets at upgrade {level}.");
             }
-            foreach (var tag in card.Tags) if (tag is not ("Wah" or "Cho" or "Ki" or "Shoot" or "Strike" or "Defend" or "Minion" or "OstyAttack" or "Shiv" or "Hang")) errors.Add($"{p}: unknown tag {tag}.");
+            foreach (var tag in card.Tags) if (tag is not ("Wah" or "Cho" or "Ki" or "Shoot" or "Strike" or "Defend" or "Minion" or "OstyAttack" or "Shiv" or "Hang" or "Soul" or "SovereignBlade" or "Sadness")) errors.Add($"{p}: unknown tag {tag}.");
             foreach (var keyword in card.Keywords) if (!ValidKeyword(keyword)) errors.Add($"{p}: unknown keyword {keyword}.");
             foreach (var change in card.KeywordChanges)
                 if (change is null || !ValidKeyword(change.Keyword) || change.FromLevel < 0 || card.MaximumUpgradeLevel is int max && change.FromLevel > max)

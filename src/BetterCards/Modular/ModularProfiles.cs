@@ -10,8 +10,8 @@ internal static partial class ModularRuntime
     internal static string[] ImportLibrary(ConfigurationLibrary library)=>_profiles.ImportLibrary(library);
     internal static ConfigurationLibrary Profiles=>_profiles.Read();
     internal static string SelectedProfileName=>_profiles.Selected.Name;
-    internal static string CreateProfile(string name,CardConfiguration config,string description="")=>_profiles.Create(name,config,description);
-    internal static string ExportProfile(string id,CardConfiguration? draft=null,string? name=null,string? description=null)=>_profiles.Export(id,draft,name,description);
+    internal static string CreateProfile(string name,CardConfiguration config,string description="")=>_profiles.Create(name,CardDependencies.PinSpecials(config),description);
+    internal static string ExportProfile(string id,CardConfiguration? draft=null,string? name=null,string? description=null)=>_profiles.Export(id,CardDependencies.PinSpecials(draft??Profiles.Profiles.Single(p=>p.Id==id).Configuration),name,description);
     internal static ConfigurationProfile ImportProfile(string json,string legacyName)
     {var id=_profiles.Import(json,legacyName);return _profiles.Read().Profiles.Single(p=>p.Id==id);}
     internal static void UpdateProfileDetails(string id,string name,string description)=>_profiles.UpdateDetails(id,name,description);

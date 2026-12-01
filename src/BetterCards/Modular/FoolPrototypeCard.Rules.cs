@@ -32,7 +32,6 @@ public abstract partial class FoolPrototypeCard
         PermanentModuleGrowth=ConfigurationJson.Write(values);
         if(DeckVersion is FoolPrototypeCard deck && !ReferenceEquals(deck,this))deck.IncreasePermanentGrowth(id,amount);
     }
-    protected override bool ShouldGlowRedInternal=>Owner!=null && ActiveEffects.Any(e=>e.Timing==EffectTiming.OnPlay && e.Template.StartsWith("Shoot",StringComparison.Ordinal)) && !ArrowCmd.PlayerHasAnyArrows(Owner);
     protected override bool HasEnergyCostX=>_definition.XCost;
     public override bool TryModifyEnergyCostInCombat(CardModel card,decimal originalCost,out decimal modifiedCost)
     {

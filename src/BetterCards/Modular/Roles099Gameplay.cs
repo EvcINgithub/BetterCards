@@ -95,7 +95,7 @@ public sealed class BetterCardsRoles_099_TeamHauntPower:PowerModel
     public override PowerStackType StackType=>PowerStackType.Counter;
     public override async Task AfterCardPlayed(PlayerChoiceContext context,CardPlay play)
     {
-        if(play.Card is not Soul&&!RoleResources.Is(play.Card,"Soul"))return;
+        if(!ModularCardTags.IsSoul(play.Card))return;
         var enemies=CombatState.HittableEnemies;if(enemies.Count==0||Owner.Player is not {} player)return;
         var target=player.RunState.Rng.CombatTargets.NextItem(enemies);if(target==null)return;
         await CreatureCmd.Damage(context,new[]{target},Amount,ValueProp.Unblockable|ValueProp.Unpowered,null,null,null);

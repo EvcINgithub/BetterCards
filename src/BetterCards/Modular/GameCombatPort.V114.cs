@@ -32,13 +32,13 @@ internal sealed partial class GameCombatPort
                 }break;
             case "TransformSadnessToSelf":
             case "TransformSadnessToJoyBatch":
-                var sadness=PileType.Hand.GetPile(card.Owner).Cards.OfType<BetterCardsFool_113_Sadness>().ToList();
+                var sadness=PileType.Hand.GetPile(card.Owner).Cards.Where(SadnessToken.Is).ToList();
                 if(sadness.Count==0)break;
                 sadness.StableShuffle(card.Owner.RunState.Rng.CombatCardSelection);
                 var transformations=sadness.Take(I("count")).Select(c=>new CardTransformation(c,effect.Template=="TransformSadnessToSelf"?card.CreateClone():State.CreateCard<BetterCardsFool_113_Joy>(card.Owner))).ToList();
                 await CardCmd.Transform(transformations,null);break;
             case "ExhaustSadnessDraw":
-                var exhausted=PileType.Hand.GetPile(card.Owner).Cards.OfType<BetterCardsFool_113_Sadness>().ToArray();
+                var exhausted=PileType.Hand.GetPile(card.Owner).Cards.Where(SadnessToken.Is).ToArray();
                 foreach(var item in exhausted){if(!CanContinue)return;await CardCmd.Exhaust(context,item);}
                 if(exhausted.Length>0&&CanContinue)await Draw(checked(exhausted.Length*I("perCard")),cancellation);break;
             case "DislodgeAllOwnedArrows":

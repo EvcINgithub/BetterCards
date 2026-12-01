@@ -26,7 +26,6 @@ internal static class RolePresentation
     {
         if(effect.Template.StartsWith("Role.MadScience."))return SpecialPresentation.Science(effect,k=>"{"+effect.InstanceId+"_"+k+":diff()}",card.Type,(MegaCrit.Sts2.Core.Models.Events.TinkerTime.RiderEffect)card.SpecialScienceRiderChoice);
         var text=RoleText.Descriptions[effect.Template];
-        if(effect.Template=="Role.MyShinies.0" && card.Value(effect,"CalculationBase")==0)text="你每拥有{Gold:diff()}[gold]金币[/gold]，造成{Damage:diff()}点伤害。{InCombat:\n（命中{CalculatedHits:diff()}次）|}";
         var upgrade=effect.Numbers.TryGetValue("upgradeMode",out var mode)?mode.At(card.CurrentUpgradeLevel)>0:card.IsUpgraded;
         text=ReviewedModuleText.NormalizeRole(ResolveUpgrade(text,upgrade),effect.Template);
         foreach(var variable in card.DynamicVars.Keys.Where(k=>k.StartsWith(effect.InstanceId+"_",StringComparison.Ordinal))){

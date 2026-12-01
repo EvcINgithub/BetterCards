@@ -84,13 +84,13 @@ internal sealed partial class GameCombatPort(CardModel card, PlayerChoiceContext
         for(var i=0;i<count;i++)
         {
             cancellation.ThrowIfCancellationRequested();
-            generated.Add(joy ? State.CreateCard<BetterCardsFool_113_Joy>(card.Owner) : State.CreateCard<BetterCardsFool_113_Sadness>(card.Owner));
+            generated.Add(joy ? State.CreateCard<BetterCardsFool_113_Joy>(card.Owner) : SadnessToken.Create(State, card.Owner));
         }
         await CardPileCmd.AddGeneratedCardsToCombat(generated,PileType.Hand,card.Owner);
     }
     internal async Task ExhaustSadnessForStretch(decimal perCard,CancellationToken cancellation)
     {
-        var selected=PileType.Hand.GetPile(card.Owner).Cards.OfType<BetterCardsFool_113_Sadness>().ToArray();
+        var selected=PileType.Hand.GetPile(card.Owner).Cards.Where(SadnessToken.Is).ToArray();
         foreach(var sadness in selected)
         {
             cancellation.ThrowIfCancellationRequested();

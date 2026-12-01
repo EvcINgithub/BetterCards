@@ -28,7 +28,8 @@ private IEnumerable<DynamicVar> R_SoulStorm_Vars => new DynamicVar[3]
 	{
 		new CalculationBaseVar(9m),
 		new ExtraDamageVar(4m),
-		new CalculatedDamageVar(ValueProp.Move).WithMultiplier((CardModel card, Creature? _) => card.Owner.PlayerCombatState?.ExhaustPile.Cards.Count((CardModel c) => c is Soul) ?? 0)
+		new CalculatedDamageVar(ValueProp.Move).WithMultiplier((CardModel card, Creature? _) => card.Owner.PlayerCombatState?.ExhaustPile.Cards.Count(ModularCardTags.IsSoul) ?? 0)
+
 	};
 }
 public sealed class BetterCardsRole_114_SoulStorm():FoolPrototypeCard(RoleCatalog.Card("SoulStorm")) {  }
