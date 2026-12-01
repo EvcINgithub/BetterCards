@@ -13,7 +13,10 @@ internal static class WorkbenchSmoke
         void Call(object obj,string key,params object[] args)=>AccessTools.Method(obj.GetType(),key).Invoke(obj,args);
         void Input(LineEdit line,string value){line.Text=value;line.EmitSignal(LineEdit.SignalName.TextChanged,value);}
         async Task Tick(){await root.ToSignal(root.GetTree().CreateTimer(.35),SceneTreeTimer.SignalName.Timeout);}
-        root.GetTree().Root.GuiEmbedSubwindows=true;ModularRuntime.SelectProfile("builtin-history-114");
+        root.GetTree().Root.GuiEmbedSubwindows=true;
+        // Headless Godot starts with a 64x64 window even when --resolution is supplied.
+        root.GetTree().Root.Size=new(1440,1000);
+        ModularRuntime.SelectProfile("builtin-history-114");
         var saved=ConfigurationJson.Write(ModularRuntime.Draft);var count=ModelDb.All.Count();
         var strike=ModularRuntime.Draft.Cards.Single(c=>c.Replaces=="CARD.STRIKE_IRONCLAD");
         var test=strike with{MaximumUpgradeLevel=null,Cost=new(1,0),Keywords=["Unplayable"],KeywordChanges=[new(1,"Unplayable",false)]};
@@ -34,6 +37,18 @@ internal static class WorkbenchSmoke
         var editor=new ModularEditorOverlay{Name="BetterCardsModuleEditor"};parent.AddChild(editor);editor.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);Call(editor,"FocusCard",strike.Id);await Tick();
         Check(!Field<Button>(editor,"_issue").Visible,"Initial preview valid: "+Field<Button>(editor,"_issue").Text);
         Check(!editor.HasUnsavedChanges,"Opening doesn't modify draft");
+        var hangDefinition=ModularRuntime.Draft.Cards.Single(c=>c.Replaces=="CARD.HANG");
+        Call(editor,"FocusCard",hangDefinition.Id);
+        var inheritedHang=Field<Dictionary<string,CheckBox>>(editor,"_tags")["Hang"];
+        Check(inheritedHang.ButtonPressed&&inheritedHang.Disabled,"Hang action exposes its inherited tag");
+        Call(editor,"FocusCard",strike.Id);
+        Check(!editor.HasUnsavedChanges,"Inspecting inherited tag changed configuration");
+        var optionalHang=Field<Dictionary<string,CheckBox>>(editor,"_tags")["Hang"];
+        Check(!optionalHang.Disabled&&!optionalHang.ButtonPressed,"Ordinary card can opt into Hang");
+        optionalHang.ButtonPressed=true;Call(editor,"Capture");
+        Check(Field<CardConfiguration>(editor,"_draft").Cards.Single(c=>c.Id==strike.Id).Tags.Contains("Hang"),"Explicit Hang tag not captured");
+        optionalHang.ButtonPressed=false;Call(editor,"Capture");await Tick();
+        Check(!editor.HasUnsavedChanges,"Removing optional Hang tag did not restore clean draft");
         var initialList=Field<ItemList>(editor,"_cards");
         var items=Enumerable.Range(0,initialList.ItemCount).Select(initialList.GetItemText).ToArray();
         Check(items.Contains("[攻] 打击 · 铁甲战士")&&items.Contains("[攻] 打击 · 静默猎手"),"Same-name cards identify the reward pool");
@@ -78,7 +93,7 @@ internal static class WorkbenchSmoke
         Input(Field<LineEdit>(editor,"_costMax"),"");await Tick();Call(editor,"Save");await Tick();Check(!editor.HasUnsavedChanges,"Save clears dirty");
         Check(ModularRuntime.Draft.Cards.Single(c=>c.Id==strike.Id).Name=="未保存测试","Save persisted name");
         Call(editor,"ShowModuleChooser");await Tick();var chooser=editor.GetNode<ConfirmationDialog>("ModuleChooser");
-        Check(chooser.Position.Y+chooser.Size.Y<=root.GetTree().Root.Size.Y,"Chooser buttons fit the viewport");
+        Check(chooser.Position.Y+chooser.Size.Y<=root.GetTree().Root.Size.Y,$"Chooser buttons fit the viewport: dialog {chooser.Position}/{chooser.Size}, viewport {root.GetTree().Root.Size}");
         var search=chooser.FindChildren("*","LineEdit",true,false).OfType<LineEdit>().Single(line=>line.PlaceholderText.StartsWith("搜索效果"));
         Input(search,"zaocheng");await Tick();
         Check(Field<Tree>(editor,"_modulePicker").GetRoot().GetChildCount()>1,"Pinyin returns multiple modules");

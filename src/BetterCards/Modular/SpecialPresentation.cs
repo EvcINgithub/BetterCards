@@ -21,6 +21,6 @@ internal static class SpecialPresentation
             _=>""};
         if(type==null)return basic?$"事件基础：攻击造成{value("Damage")}点伤害（暴力：{value("ViolenceHits")}次）；技能获得{value("Block")}点格挡；能力根据事件选择获得增益。":"事件附加：根据选择施加虚弱／易伤、紧勒，或获得能量、抽牌、生成牌。";
         if(basic)return type switch{CardType.Attack=>Attack(),CardType.Skill=>$"获得{value("Block")}点格挡。",CardType.Power=>Power(rider??TinkerTime.RiderEffect.None),_=>""};
-        return Rider(rider??TinkerTime.RiderEffect.None);
+        return rider is null or TinkerTime.RiderEffect.None?"？？？":Rider(rider.Value);
     }
 }

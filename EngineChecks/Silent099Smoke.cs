@@ -25,7 +25,7 @@ static class Silent099Smoke
             for(var level=0;level<2;level++){
                 if(level>0)card.UpgradeInternal(true);
                 var text=card.GetDescriptionForPile(PileType.None);
-                Check(text.Contains("0.99")&&!text.Contains("{legacy099"),"Description/upgrade "+name);
+                Check(!string.IsNullOrWhiteSpace(text)&&!text.Contains("0.99")&&!text.Contains("{legacy099"),"Description/upgrade without historical debug prefix "+name);
                 _=card.HoverTips.ToArray();Check(ResourceLoader.Exists(card.PortraitPath),"Art "+name);
             }
         }

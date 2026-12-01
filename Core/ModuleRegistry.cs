@@ -100,7 +100,7 @@ public sealed class ModuleRegistry
                     .Select(x => x.Target).Where(x => x is EffectTarget.SelectedEnemy or EffectTarget.SelectedAlly).Distinct();
                 if (targets.Count() > 1) errors.Add($"{p}: conflicting manual targets at upgrade {level}.");
             }
-            foreach (var tag in card.Tags) if (tag is not ("Wah" or "Cho" or "Ki" or "Shoot" or "Strike" or "Defend" or "Minion" or "OstyAttack" or "Shiv")) errors.Add($"{p}: unknown tag {tag}.");
+            foreach (var tag in card.Tags) if (tag is not ("Wah" or "Cho" or "Ki" or "Shoot" or "Strike" or "Defend" or "Minion" or "OstyAttack" or "Shiv" or "Hang")) errors.Add($"{p}: unknown tag {tag}.");
             foreach (var keyword in card.Keywords) if (!ValidKeyword(keyword)) errors.Add($"{p}: unknown keyword {keyword}.");
             foreach (var change in card.KeywordChanges)
                 if (change is null || !ValidKeyword(change.Keyword) || change.FromLevel < 0 || card.MaximumUpgradeLevel is int max && change.FromLevel > max)

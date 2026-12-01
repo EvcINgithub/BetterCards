@@ -69,6 +69,9 @@ public partial class EngineSmoke:Node
             AccessTools.Property(typeof(LocManager),"Language").SetValue(loc,"zhs");
             AccessTools.Method(typeof(LocManager),"LoadLocFormatters").Invoke(loc,null);
             AccessTools.Property(typeof(LocManager),"Instance").SetValue(null,loc);
+            if(OS.GetCmdlineUserArgs().Contains("--module-fixes")){await ModuleFixSmoke.Run();ModuleReviewExport.Run();GetTree().Quit();return;}
+            if(OS.GetCmdlineUserArgs().Contains("--module-review")){ModuleReviewExport.Run();GetTree().Quit();return;}
+            if(OS.GetCmdlineUserArgs().Contains("--approved-wording")){ApprovedWordingSmoke.Run();GetTree().Quit();return;}
             if(OS.GetCmdlineUserArgs().Contains("--card-resources")){await CardResourceSmoke.Run(this);GetTree().Quit();return;}
             if(OS.GetCmdlineUserArgs().Contains("--workbench")){await WorkbenchSmoke.Run(this);GetTree().Quit();return;}
             if(OS.GetCmdlineUserArgs().Contains("--card-visuals")){await CardVisualSmoke.Run(this);GetTree().Quit();return;}

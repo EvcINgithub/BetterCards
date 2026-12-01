@@ -36,9 +36,10 @@ internal static partial class ReviewedModuleText
         raw=raw.Replace("{energyPrefix:energyIcons(1)}","能量");
         return Normalize(raw).Replace("丢弃你的所有手牌,","丢弃你的所有手牌，");
     }
-    internal static string? TryDescribe(EffectDefinition e,int level,Func<string,string> number,Func<string,decimal>? value=null)
+    internal static string? TryDescribe(EffectDefinition e,int level,Func<string,string> number,Func<string,decimal>? value=null,bool cardText=false)
     {
         decimal V(string k)=>value?.Invoke(k)??e.Numbers[k].At(level);string N(string k)=>number(k);
+        if(ApprovedModuleText.Describe(e,N,V,cardText) is {} approved)return approved;
         if ((e.Template.StartsWith("RolePower.",StringComparison.Ordinal) || e.Template.StartsWith("Apply.",StringComparison.Ordinal)
             || e.Template.StartsWith("ApplySelf.",StringComparison.Ordinal)) && PowerGrantText.Describe(e,V("amount"),N("amount")) is {} powerText)
             return powerText;
@@ -88,6 +89,8 @@ internal static partial class ReviewedModuleText
             if(plural!=null)return plural;
         }
         switch(e.Template){
+            case "Role.Hang.1":return "本牌具有吊杀标签。使带有吊杀标签的牌对该敌人造成的伤害翻倍。";
+            case "Role.Claw.0":return "造成"+N("Damage")+"点伤害。本场战斗中，你所有牌上的爪击动作伤害增加"+N("Increase")+"点。";
             case "Role.Spinner.0":return V("upgradeMode")>0?"生成1个玻璃充能球。":"";
             case "Damage":return (e.Target==EffectTarget.AllEnemies?"对所有敌人":e.Target==EffectTarget.RandomEnemy?"随机对敌人":"")+"造成"+N("amount")+"点伤害"+Hits()+"。";
             case "ShootArrow":return "发射。造成"+N("amount")+"点伤害"+Hits()+"。";

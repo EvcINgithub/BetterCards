@@ -10,7 +10,7 @@ internal sealed partial class ModularEditorOverlay
         var icons=Regex.Replace(text,@"\[img\](.*?)\[/img\]",m=>m.Groups[1].Value.Contains("star_icon")?"星能":"能量");
         return Regex.Replace(icons,@"\[/?[a-zA-Z]+(?:=[^\]]*)?\]","");
     }
-    private static string TargetLabel(EffectTarget target)=>target switch{
+    internal static string TargetLabel(EffectTarget target)=>target switch{
         EffectTarget.Self=>"自身",EffectTarget.SelectedEnemy=>"指定敌人",EffectTarget.RandomEnemy=>"随机敌人",
         EffectTarget.AllEnemies=>"所有敌人",EffectTarget.SelectedAlly=>"指定队友",EffectTarget.AllAllies=>"所有玩家",_=>target.ToString()};
     private static string TimingLabel(EffectTiming timing)=>timing switch{
@@ -40,9 +40,10 @@ internal sealed partial class ModularEditorOverlay
         }
         return names;
     }
-    private static string ModuleTitle(TemplateSpec spec)
+    internal static string ModuleTitle(TemplateSpec spec)
     {
         if(BetterCards.Extensions.ActionExtensions.Get(spec.Id) is {} extension)return extension.Module.Name;
+        if(ApprovedModuleText.Names.TryGetValue(spec.Id,out var approvedName))return approvedName;
         if(FoolPowerTemplates.PowerTypes.TryGetValue(spec.Id,out var type)){
             var model=ModelDb.GetById<PowerModel>(ModelDb.GetId(type));
             if(RoleText.PowerTitles.TryGetValue(model.Id.Entry,out var power))return power;

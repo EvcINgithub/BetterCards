@@ -34,7 +34,7 @@ internal sealed partial class GameCombatPort(CardModel card, PlayerChoiceContext
     public async Task<DamageOutcome> Damage(EffectTarget target, decimal amount, int hits, CancellationToken cancellation)
     {
         cancellation.ThrowIfCancellationRequested();
-        var attack = DamageCmd.Attack(amount).FromCard(card, play).WithHitCount(hits);
+        var attack = DamageCmd.Attack(amount).FromCard(card, play).WithHitCount(hits).WithHitFx("vfx/vfx_attack_slash");
         attack = target switch
         {
             EffectTarget.SelectedEnemy => attack.Targeting(play.Target!),

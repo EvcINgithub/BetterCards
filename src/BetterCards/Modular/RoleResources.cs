@@ -41,7 +41,9 @@ internal sealed partial class GameCombatPort
     internal async Task RoleResource(string id,decimal amount,CancellationToken cancellation)
     {
         cancellation.ThrowIfCancellationRequested();
-        switch(id){case "GainStars":await PlayerCmd.GainStars(amount,card.Owner);break;
+        switch(id){case "GainStars":
+            if(amount>0 && CanContinue)await CreatureCmd.TriggerAnim(card.Owner.Creature,"Cast",card.Owner.Character.CastAnimDelay);
+            await PlayerCmd.GainStars(amount,card.Owner);break;
             case "Forge":await RoleForge.Forge(amount,card.Owner,card);break;
             case "SummonOsty":await OstyCmd.Summon(context,card.Owner,amount,card);break;
             default:throw new InvalidDataException("Unknown resource");}

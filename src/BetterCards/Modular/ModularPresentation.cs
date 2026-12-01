@@ -42,10 +42,9 @@ internal static class ModularPresentation
         var lines=new List<string>();
         foreach(var e in effects??card.ActiveEffects){
             if(BetterCards.Extensions.ActionExtensions.Get(e.Template) is {} extension){lines.Add(extension.Module.Description(key=>"{"+e.InstanceId+"_"+key+":diff()}"));continue;}
-            if(e.Template=="History113.ScalingDagger"){lines.Add("造成{"+e.InstanceId+"_result:diff()}点伤害。可多次升级，每次升级带来的伤害增量递增。");continue;}
+            if(e.Template=="History113.ScalingDagger"){lines.Add("造成{"+e.InstanceId+"_result:diff()}点伤害。\n可以被升级任意次。");continue;}
             if(e.Template=="History101.ScienceRider"){lines.Add(SpecialPresentation.Science(e,k=>"{"+e.InstanceId+"_"+k+":diff()}",card.Type,(MegaCrit.Sts2.Core.Models.Events.TinkerTime.RiderEffect)card.SpecialScienceRiderChoice));continue;}
-            if(e.Template=="History109.ChoosePower"){lines.Add($"从 {{ {e.InstanceId}_count:diff()}} 张随机{(card.Value(e,"upgradeMode")>0?"升级后的":"")}能力牌中选择一张加入手牌，本回合免费。".Replace("{ ","{"));continue;}
-            if(ReviewedModuleText.TryDescribe(e,card.CurrentUpgradeLevel,k=>"{"+e.InstanceId+"_"+(e.Template=="GrowingAimOnKill"&&k=="amount"?"grownAmount":k)+":diff()}",k=>card.Value(e,k)) is {} reviewed){lines.Add(reviewed);continue;}
+            if(ReviewedModuleText.TryDescribe(e,card.CurrentUpgradeLevel,k=>"{"+e.InstanceId+"_"+(e.Template=="GrowingAimOnKill"&&k=="amount"?"grownAmount":k)+":diff()}",k=>card.Value(e,k),true) is {} reviewed){lines.Add(reviewed);continue;}
             if(e.Template.StartsWith("Role.")){lines.Add(RolePresentation.Description(card,e));continue;}
             var index=0;
             var markers=e.Numbers.ToDictionary(x=>x.Key,x=>new LevelNumber(900000000+index++));
@@ -53,7 +52,7 @@ internal static class ModularPresentation
             foreach(var (key,value) in markers)text=text.Replace(value.Base.ToString(CultureInfo.InvariantCulture),"{"+e.InstanceId+"_"+key+":diff()}");
             lines.Add(ReviewedModuleText.Normalize(LocalizeDescription(text)));
         }
-        return SafeVersionLabels(string.Join("\n",lines.Where(t=>t.Length>0)).Replace("将此牌变化为悲伤。\n打出后将此牌返回你的手牌。","将此牌变化为悲伤并返回你的手牌。"));
+        return SafeVersionLabels(ResourcePresentation.CardText(card,string.Join("\n",lines.Where(t=>t.Length>0)).Replace("将此牌变化为悲伤。\n打出后将此牌返回你的手牌。","将此牌变化为悲伤并返回你的手牌。")));
     }
     // Native MegaRichTextLabel treats every ASCII [...] as BBCode, including version labels.
     // Keep real formatting tags and the editor's plain-text version labels untouched.
@@ -130,7 +129,9 @@ public abstract partial class FoolPrototypeCard
                 foreach(var variable in DynamicVars.Values.OfType<ModuleResultVar>())variable.UpdateCardPreview(this,CardPreviewMode.Normal,null,false);
             var key=Id.Entry+".description";
             LocManager.Instance.GetTable("cards").MergeWith(new(){[key]=ModularPresentation.Description(this)});
-            return new("cards",key);
+            var description=new LocString("cards",key);
+            ResourcePresentation.AddArguments(this,description);
+            return description;
         }
     }
     protected override IEnumerable<IHoverTip> ExtraHoverTips
@@ -195,6 +196,10 @@ internal static class LegacyPowerTextPatch
 {
     internal static bool TryText(string key,out string text)
     {
+        if(ModularRuntime.Ready && key is "HANG_POWER.description" or "HANG_POWER.smartDescription"){
+            text=key.EndsWith("smartDescription")?"该生物受到带有吊杀标签的牌（包括原版吊杀）的伤害变为{Amount}倍。":"该生物受到带有吊杀标签的牌（包括原版吊杀）的伤害提高，倍率由吊杀层数决定。";
+            return true;
+        }
         if(Silent099Presentation.TryText(key,out text)||Roles099Presentation.TryText(key,out text)||HistoryPresentation.TryText(key,out text))return true;
         text="";if(!key.StartsWith("BETTER_CARDS_FOOL_113_"))return false;
         var pair=key[22..].Split('.');if(pair.Length!=2)return false;

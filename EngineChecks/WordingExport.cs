@@ -22,7 +22,7 @@ static class WordingExport
                     var text=Plain(card.GetDescriptionForPile(PileType.None));
                     var effects=card.ActiveEffects.Select(e=>{
                         var raw=ModularPresentation.Description(card,[e]);var key="BETTER_CARDS_WORDING_EXPORT.description";
-                        LocManager.Instance.GetTable("cards").MergeWith(new(){[key]=raw});var loc=new LocString("cards",key);card.DynamicVars.AddTo(loc);
+                        LocManager.Instance.GetTable("cards").MergeWith(new(){[key]=raw});var loc=new LocString("cards",key);card.DynamicVars.AddTo(loc);ResourcePresentation.AddArguments(card,loc);
                         // CardModel normally provides these contextual keys.
                         loc.Add("InCombat",false);loc.Add("IfUpgraded",card.IsUpgraded);loc.Add("GainsBlock",card.GainsBlock);loc.Add("TargetType",card.TargetType.ToString());loc.Add("OnTable",false);loc.Add("IsTargeting",false);loc.Add("IsOstyAlive",false);loc.Add("energyPrefix",card.Definition.VisualPool.ToLowerInvariant());loc.Add("singleStarIcon","星能");
                         return new{definition=e,raw,text=Plain(loc.GetFormattedText())};

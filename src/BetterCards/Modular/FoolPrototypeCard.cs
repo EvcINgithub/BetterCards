@@ -49,7 +49,7 @@ public abstract partial class FoolPrototypeCard : CardModel, IModularCard
         if(targets.Contains(EffectTarget.RandomEnemy))return TargetType.RandomEnemy;
         return TargetType.Self;
     }
-    protected override HashSet<CardTag> CanonicalTags=>_definition.Tags.Select(Enum.Parse<CardTag>).ToHashSet();
+    protected override HashSet<CardTag> CanonicalTags=>_definition.Tags.Where(t=>t!="Hang").Select(Enum.Parse<CardTag>).ToHashSet();
     public override IEnumerable<CardKeyword> CanonicalKeywords=>_definition.KeywordsAt(_workshopPreviewLevel??0).Select(Enum.Parse<CardKeyword>);
     internal ModularCardDefinition Definition=>_definition;
     public override int CanonicalStarCost=>(int)(_definition.StarCost?.At(_workshopPreviewLevel??0)??-1);

@@ -203,6 +203,10 @@ internal sealed partial class ModularEditorOverlay
             var card=_draft.Cards.Single(c=>c.Id==_selected);UpdateSectionSummaries(card);var errors=FoolPrototypeCatalog.Modules.Registry.Validate(new(){Cards=[card]});
             if(errors.Count>0)throw new InvalidDataException(string.Join("\n",errors));
             int level=(int)Math.Min(_previewLevel.Value,card.MaximumUpgradeLevel??int.MaxValue);_liveCard.ShowCard(card,level);_liveCard.Show();
+            if(_tags.TryGetValue("Hang",out var hangTag)){
+                hangTag.Disabled=ModularCardTags.InheritedHang(card,level);
+                hangTag.SetPressedNoSignal(hangTag.Disabled||card.Tags.Contains("Hang"));
+            }
             var rules=PlainWorkshopText(_liveCard.CardView!.Model!.GetDescriptionForPile(MegaCrit.Sts2.Core.Entities.Cards.PileType.None));
             _compactDescription.Text=rules.ReplaceLineEndings(" ");_compactDescription.TooltipText=rules;
             UpdateEffectComparisons(card);
