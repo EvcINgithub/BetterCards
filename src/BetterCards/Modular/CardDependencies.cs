@@ -48,6 +48,8 @@ internal static class CardDependencies
         ["GenerateModularJoy"]=["JOY"],["TransformRandomSadnessToJoy"]=["JOY"],["TransformSadnessToJoyBatch"]=["JOY"],["GenerateJoyForOtherAllies"]=["JOY"],["ApplySelf.LegacyEcstasy"]=["JOY"],
         ["ExhaustShotsCreateTheShot"]=["THE_SHOT"],["TransformHandToTheShot"]=["THE_SHOT"],
         ["Forge"]=["SOVEREIGN_BLADE"],
+        ["GenerateShivsInHand"]=["SHIV"],
+        ["SoulsPerEnergyX"]=["SOUL"],[SplitCardActions.SoulDraw]=["SOUL"],[SplitCardActions.SoulDiscard]=["SOUL"],[SplitCardActions.SoulHand]=["SOUL"],
         ["Role.Begone.0"]=["MINION_STRIKE"],["Role.Charge.0"]=["MINION_DIVE_BOMB"],["Role.Guards.0"]=["MINION_SACRIFICE"],
         ["RolePower.InfiniteBladesPower"]=["SHIV"],["RolePower.SoulboundPower"]=["SOUL"]
     };

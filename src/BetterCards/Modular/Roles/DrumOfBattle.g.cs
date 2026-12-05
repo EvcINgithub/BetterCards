@@ -31,7 +31,7 @@ public async Task R_DrumOfBattle_AfterCardExhausted(PlayerChoiceContext choiceCo
 			int playCount = await GeneratePlayCount(base.CombatState, null);
 			for (int i = 0; i < playCount; i++)
 			{
-				await PlayerCmd.GainEnergy(RoleVars("DrumOfBattle").Energy.BaseValue, base.Owner);
+				await PlayerCmd.GainEnergy(Value(ExecutingEffect!, "Energy"), base.Owner);
 			}
 		}
 	}

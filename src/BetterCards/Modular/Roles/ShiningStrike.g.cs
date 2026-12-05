@@ -18,10 +18,13 @@ using Void = MegaCrit.Sts2.Core.Models.Cards.Void;
 namespace BetterCards.Modular;
 public abstract partial class FoolPrototypeCard {
 internal async Task R_ShiningStrike_Play0(PlayerChoiceContext choiceContext, CardPlay cardPlay) {
-await DamageCmd.Attack(RoleVars("ShiningStrike").Damage.BaseValue).FromCard(this, cardPlay).Targeting(cardPlay.Target)
-			.WithHitFx("vfx/vfx_starry_impact")
-			.Execute(choiceContext);
+await ShiningStrikeHit(choiceContext,cardPlay);
 await PlayerCmd.GainStars(RoleVars("ShiningStrike").Stars.BaseValue, base.Owner);
+}
+internal async Task ShiningStrikeHit(PlayerChoiceContext choiceContext, CardPlay cardPlay) {
+await DamageCmd.Attack(RoleVars("ShiningStrike").Damage.BaseValue).FromCard(this, cardPlay).Targeting(cardPlay.Target)
+			.WithHitFx("vfx/vfx_starry_impact")
+			.Execute(choiceContext);
 }
 private IEnumerable<DynamicVar> R_ShiningStrike_Vars => new DynamicVar[2]
 	{

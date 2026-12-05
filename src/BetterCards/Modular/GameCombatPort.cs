@@ -4,6 +4,10 @@ using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Context;
+using MegaCrit.Sts2.Core.Helpers;
+using MegaCrit.Sts2.Core.Nodes.Rooms;
+using MegaCrit.Sts2.Core.Nodes.Vfx;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
 
@@ -102,12 +106,17 @@ internal sealed partial class GameCombatPort(CardModel card, PlayerChoiceContext
     public async Task Draw(int count, CancellationToken cancellation)
     {
         cancellation.ThrowIfCancellationRequested();
+        if(VisualSource=="CARD.SLIMED" && Modular.ExecutingEffect?.Template=="Draw" &&
+            NGoopyImpactVfx.Create(card.Owner.Creature) is {} impact)
+            NCombatRoom.Instance?.CombatVfxContainer.AddChildSafely(impact);
         await CardPileCmd.Draw(context, count, card.Owner);
     }
 
     public async Task GainEnergy(int count, CancellationToken cancellation)
     {
         cancellation.ThrowIfCancellationRequested();
+        if(VisualSource=="CARD.ADRENALINE" && Modular.ExecutingEffect?.Template=="GainEnergy" && LocalContext.IsMe(card.Owner))
+            VfxCmd.PlayFullScreenInCombat("vfx/vfx_adrenaline",card.Owner.Creature);
         await PlayerCmd.GainEnergy(count, card.Owner);
     }
 }

@@ -2,8 +2,8 @@ using BetterCards.Core;
 namespace BetterCards.Modular;
 internal static class BundledProfileCatalog
 {
-    internal static ConfigurationProfile[] Current()=>BuiltIn099Profiles.Read().Where(p=>p.Id=="builtin-all-complete-0099")
-        .Concat(HistoricalProfiles.Read()).Select(p=>{
+    internal static ConfigurationProfile[] Current(bool splitActions = true)=>BuiltIn099Profiles.Read(splitActions).Where(p=>p.Id=="builtin-all-complete-0099")
+        .Concat(HistoricalProfiles.Read(splitActions)).Select(p=>{
             var version=p.Id=="builtin-all-complete-0099"?"0.99":"0."+p.Id.Split('-')[^1];
             return new ConfigurationProfile(p.Id,version+" 全卡方案",p.Document.Configuration){Description=
                 $"卡牌采用 {version} 规则；愚者采用 {(version=="0.113"?"0.113":"0.114")}。全部解锁，可自由编辑。怪物与事件沿用游戏 0.114。"};
@@ -11,8 +11,10 @@ internal static class BundledProfileCatalog
     internal static void Install(ConfigurationProfiles profiles)
     {
         var desired=Current();
-        var legacy=BuiltIn099Profiles.Read().Concat(HistoricalProfiles.Read()).ToDictionary(p=>p.Id,p=>new List<CardConfiguration>{p.Document.Configuration});
-        foreach(var p in HistoricalProfiles.Read()){
+        var legacy=BuiltIn099Profiles.Read(false).Concat(HistoricalProfiles.Read(false)).ToDictionary(p=>p.Id,p=>new List<CardConfiguration>{p.Document.Configuration});
+        foreach(var versions in legacy.Values)
+            versions.AddRange(PreviousSplits(versions[0]));
+        foreach(var p in HistoricalProfiles.Read(false)){
             legacy[p.Id+"-fightme-fix"]=[p.Document.Configuration];
             var old=ConfigurationJson.Read<CardConfiguration>(ConfigurationJson.Write(p.Document.Configuration));
             var effect=old.Cards.FirstOrDefault(c=>c.Replaces=="CARD.FIGHT_ME")?.Effects.FirstOrDefault(e=>e.Template=="RolePower.StrengthPower"&&e.Target==EffectTarget.SelectedEnemy);
@@ -23,5 +25,14 @@ internal static class BundledProfileCatalog
         legacy["builtin-fool-0114"]=[ModularRuntime.Defaults,desired.Single(p=>p.Id=="builtin-history-114").Configuration];
         legacy["builtin-all-0114"]=[ModularRuntime.AllDefaults];
         profiles.ReconcileCatalog(desired,legacy);
+    }
+    internal static IEnumerable<CardConfiguration> PreviousSplits(CardConfiguration original)
+    {
+        var v19=original with { Cards=original.Cards.Select(SplitCardActions.For01619).ToList() };
+        yield return v19;
+        yield return v19 with { Cards=v19.Cards.Select(c=>IndependentCardActions.ForDefaults(c,use01620Templates:true)).ToList() };
+        var v21=v19 with { Cards=v19.Cards.Select(c=>IndependentCardActions.ForDefaults(c)).ToList() };
+        yield return v21;
+        yield return v21 with { Cards=v21.Cards.Select(c=>CardActionReview.ForDefaults(c,use01622Reboot:true)).ToList() };
     }
 }

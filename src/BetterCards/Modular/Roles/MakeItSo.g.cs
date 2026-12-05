@@ -34,7 +34,7 @@ public async Task R_MakeItSo_AfterCardPlayedLate(PlayerChoiceContext choiceConte
 		if (cardPlay.Card.Owner == base.Owner && cardPlay.Card.Type == CardType.Skill && base.Pile.Type != PileType.Hand)
 		{
 			int num = CombatManager.Instance.History.CardPlaysFinished.Count((CardPlayFinishedEntry e) => e.HappenedThisTurn(base.CombatState) && e.CardPlay.Card.Type == CardType.Skill && e.CardPlay.Player == base.Owner);
-			if (num % RoleVars("MakeItSo").Cards.IntValue == 0)
+			if (num % (int)Value(ExecutingEffect!, "Cards") == 0)
 			{
 				await CardPileCmd.Add(this, PileType.Hand);
 			}

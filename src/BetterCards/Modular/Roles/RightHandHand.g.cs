@@ -34,7 +34,7 @@ private IEnumerable<DynamicVar> R_RightHandHand_Vars => new DynamicVar[2]
 	};
 public async Task R_RightHandHand_AfterCardPlayedLate(PlayerChoiceContext choiceContext, CardPlay cardPlay)
 	{
-		if (cardPlay.Card.Owner == base.Owner && cardPlay.Resources.EnergyValue >= RoleVars("RightHandHand").Energy.IntValue)
+		if (cardPlay.Card.Owner == base.Owner && cardPlay.Resources.EnergyValue >= (int)Value(ExecutingEffect!, "Energy"))
 		{
 			CardPile? pile = base.Pile;
 			if (pile != null && pile.Type == PileType.Discard)

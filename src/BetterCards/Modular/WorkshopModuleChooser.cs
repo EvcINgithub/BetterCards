@@ -21,6 +21,7 @@ internal sealed partial class ModularEditorOverlay
     {
         var names=new Dictionary<string,string>{
             ["Damage"]="造成伤害",["GainBlock"]="获得格挡",["Draw"]="抽牌",["GainEnergy"]="获得能量",["GainStars"]="获得星能",
+            [SplitCardActions.SoulDraw]="生成灵魂至抽牌堆",[SplitCardActions.SoulDiscard]="生成灵魂至弃牌堆",[SplitCardActions.SoulHand]="生成灵魂至手牌",
             ["ShootArrow"]="发射箭矢",["Forge"]="铸造",["SummonOsty"]="召唤奥斯提",["EvokeFront"]="激发充能球",
             ["GenerateModularSadness"]="生成悲伤",["Channel.LightningOrb"]="生成闪电充能球",["Channel.FrostOrb"]="生成冰霜充能球",
             ["Channel.DarkOrb"]="生成黑暗充能球",["Channel.GlassOrb"]="生成玻璃充能球",["Channel.PlasmaOrb"]="生成等离子充能球",
@@ -43,6 +44,7 @@ internal sealed partial class ModularEditorOverlay
     internal static string ModuleTitle(TemplateSpec spec)
     {
         if(BetterCards.Extensions.ActionExtensions.Get(spec.Id) is {} extension)return extension.Module.Name;
+        if(spec.Id.StartsWith("Hit.",StringComparison.Ordinal))return RoleText.Titles.GetValueOrDefault(RoleCatalog.Native(spec.Id[4..]).Id.Entry,spec.Id[4..])+"·攻击";
         if(ApprovedModuleText.Names.TryGetValue(spec.Id,out var approvedName))return approvedName;
         if(FoolPowerTemplates.PowerTypes.TryGetValue(spec.Id,out var type)){
             var model=ModelDb.GetById<PowerModel>(ModelDb.GetId(type));
@@ -93,14 +95,18 @@ internal sealed partial class ModularEditorOverlay
         _modulePicker.AddThemeColorOverride("font_selected_color",_cards.GetThemeColor("font_selected_color","ItemList"));
         var description=new Label{Name="EffectDetails",CustomMinimumSize=new(0,62),AutowrapMode=TextServer.AutowrapMode.WordSmart,MaxLinesVisible=3,TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis,MouseFilter=MouseFilterEnum.Pass};
         body.AddChild(description);
-        var specs=FoolPrototypeCatalog.Modules.Registry.All.Where(s=>!SpecialBridge.EmptyActions.Contains(s.Id)).OrderBy(s=>s.Id,StringComparer.Ordinal).Select(spec=>{
+        var available=FoolPrototypeCatalog.Modules.Registry.All.Where(s=>s.Id!="CastWeak" && !SpecialBridge.EmptyActions.Contains(s.Id))
+            .Select(s=>(Spec:s,Parts:CardActionReview.WorkshopParts(s))).ToArray();
+        var formerNames=available.SelectMany(entry=>entry.Parts.Where(id=>id!=entry.Spec.Id)
+            .Select(id=>(Id:id,Name:ModuleTitle(entry.Spec)+" "+entry.Spec.Id))).ToLookup(entry=>entry.Id,entry=>entry.Name);
+        var specs=available.Where(entry=>entry.Parts.Length!=1 || entry.Spec.Id==entry.Parts[0]).Select(entry=>entry.Spec).OrderBy(s=>s.Id,StringComparer.Ordinal).Select(spec=>{
             var title=ModuleTitle(spec);var text=ModuleLabel(spec);
             var version=spec.Id.StartsWith("History")?"[0."+spec.Id.Split('.')[0][7..]+"] ":spec.Id.StartsWith("Legacy099.")?"[0.99] ":"";
             var owner=BetterCards.Extensions.ActionExtensions.Get(spec.Id)?.Owner;
             var heading=$"{version}{title} · {TimingLabel(spec)}"+(owner==null?"":" · "+owner.Name+" "+owner.Version);
             var summary=text.StartsWith("[0.99]")?text[6..].TrimStart():text;
             if(summary.StartsWith(title+"：",StringComparison.Ordinal))summary=summary[(title.Length+1)..];
-            return (spec.Id,Title:title,Heading:heading,Summary:summary,Tags:ModuleCategories(spec),Index:WorkshopSearch.Index(heading+" "+spec.Id+" "+text+" "+string.Join(" ",spec.Parameters.Select(p=>EffectParameterLabel(spec,p)))));
+            return (spec.Id,Title:title,Heading:heading,Summary:summary,Tags:ModuleCategories(spec),Index:WorkshopSearch.Index(heading+" "+spec.Id+" "+text+" "+string.Join(" ",formerNames[spec.Id])+" "+string.Join(" ",spec.Parameters.Select(p=>EffectParameterLabel(spec,p)))));
         }).ToArray();
         void SelectedItem(){
             var item=_modulePicker.GetSelected();dialog.GetOkButton().Disabled=item==null;

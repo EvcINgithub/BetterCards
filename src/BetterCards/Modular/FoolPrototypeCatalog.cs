@@ -16,6 +16,7 @@ internal static class FoolPrototypeCatalog
         FoolSpecialTemplates.Register(modules.Registry, modules.Executor);
         Fool114Templates.Register(modules.Registry, modules.Executor);
         RoleCatalog.Register(modules.Registry, modules.Executor);
+        SplitCardActions.Register(modules.Registry, modules.Executor);
         Silent099Templates.Register(modules.Registry, modules.Executor);
         Roles099Templates.Register(modules.Registry, modules.Executor);
         HistoryTemplates.Register(modules.Registry, modules.Executor);

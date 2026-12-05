@@ -19,10 +19,13 @@ using Void = MegaCrit.Sts2.Core.Models.Cards.Void;
 namespace BetterCards.Modular;
 public abstract partial class FoolPrototypeCard {
 internal async Task R_RocketPunch_Play0(PlayerChoiceContext choiceContext, CardPlay cardPlay) {
-await DamageCmd.Attack(RoleVars("RocketPunch").Damage.BaseValue).FromCard(this, cardPlay).Targeting(cardPlay.Target)
-			.WithHitFx("vfx/vfx_attack_blunt", null, "blunt_attack.mp3")
-			.Execute(choiceContext);
+await RocketPunchHit(choiceContext,cardPlay);
 await CardPileCmd.Draw(choiceContext, RoleVars("RocketPunch").Cards.BaseValue, base.Owner);
+}
+internal async Task RocketPunchHit(PlayerChoiceContext choiceContext, CardPlay cardPlay) {
+await DamageCmd.Attack(RoleVars("RocketPunch").Damage.BaseValue).FromCard(this, cardPlay).Targeting(cardPlay.Target)
+			.WithHitFx("vfx/vfx_attack_blunt", null, "blunt_attack.mp3")
+			.Execute(choiceContext);
 }
 private IEnumerable<DynamicVar> R_RocketPunch_Vars => new DynamicVar[2]
 	{

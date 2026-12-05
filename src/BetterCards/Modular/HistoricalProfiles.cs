@@ -2,13 +2,14 @@ using BetterCards.Core;
 namespace BetterCards.Modular;
 internal static class HistoricalProfiles
 {
-    internal static IEnumerable<(string Id,ConfigurationProfileDocument Document)> Read()
+    internal static IEnumerable<(string Id,ConfigurationProfileDocument Document)> Read(bool splitActions = true)
     {
         var assembly=typeof(HistoricalProfiles).Assembly;
         foreach(var resource in assembly.GetManifestResourceNames().Where(n=>n.StartsWith("BetterCards.ProfilesHistory.V",StringComparison.Ordinal)).OrderBy(n=>n,StringComparer.Ordinal)){
             using var stream=assembly.GetManifestResourceStream(resource)!;using var reader=new StreamReader(stream);
             var version=resource.Split('.')[2][1..];
-            yield return ("builtin-history-"+version,ConfigurationJson.Read<ConfigurationProfileDocument>(reader.ReadToEnd()));
+            var document = ConfigurationJson.Read<ConfigurationProfileDocument>(reader.ReadToEnd());
+            yield return ("builtin-history-"+version,splitActions ? document with { Configuration = SplitCardActions.ForDefaults(document.Configuration) } : document);
         }
     }
     internal static void Install(ConfigurationProfiles profiles)

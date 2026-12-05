@@ -40,7 +40,7 @@ public Task R_BansheesCry_AfterCardEnteredCombat(CardModel card)
 			return Task.CompletedTask;
 		}
 		int num = CombatManager.Instance.History.CardPlaysFinished.Count((CardPlayFinishedEntry e) => e.WasEthereal && e.CardPlay.Player == base.Owner);
-		base.EnergyCost.AddThisCombat(-num * RoleVars("BansheesCry").Energy.IntValue);
+		base.EnergyCost.AddThisCombat(-num * (int)Value(ExecutingEffect!, "Energy"));
 		return Task.CompletedTask;
 	}
 public Task R_BansheesCry_AfterCardPlayed(PlayerChoiceContext choiceContext, CardPlay cardPlay)
@@ -53,7 +53,7 @@ public Task R_BansheesCry_AfterCardPlayed(PlayerChoiceContext choiceContext, Car
 		{
 			return Task.CompletedTask;
 		}
-		base.EnergyCost.AddThisCombat(-RoleVars("BansheesCry").Energy.IntValue);
+		base.EnergyCost.AddThisCombat(-(int)Value(ExecutingEffect!, "Energy"));
 		return Task.CompletedTask;
 	}
 }

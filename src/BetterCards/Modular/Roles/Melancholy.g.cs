@@ -37,7 +37,7 @@ public Task R_Melancholy_AfterDeath(PlayerChoiceContext choiceContext, Creature 
 		{
 			return Task.CompletedTask;
 		}
-		base.EnergyCost.AddThisCombat(-RoleVars("Melancholy").Energy.IntValue);
+		base.EnergyCost.AddThisCombat(-(int)Value(ExecutingEffect!, "Energy"));
 		return Task.CompletedTask;
 	}
 }

@@ -27,6 +27,12 @@ internal static class DeltaProfileCode
         var delta=ConfigurationJson.Read<Delta>(ProfileShareCode.Decode("BC1."+compact[4..]));
         if(delta.Format!="BetterCards.Delta"||delta.Version!=1||delta.Header.Cards.Count!=0||delta.Removed.Distinct().Count()!=delta.Removed.Length||delta.Changed.Select(c=>c.Id).Distinct().Count()!=delta.Changed.Count)throw new InvalidDataException("增量方案结构无效。");
         var baseline=BundledProfileCatalog.Current().FirstOrDefault(p=>p.Id==delta.BaseId);
+        if(baseline!=null && Hash(baseline.Configuration)!=delta.BaseHash){
+            baseline=BundledProfileCatalog.Current(false).FirstOrDefault(p=>p.Id==delta.BaseId);
+            if(baseline!=null && Hash(baseline.Configuration)!=delta.BaseHash)
+                baseline=BundledProfileCatalog.PreviousSplits(baseline.Configuration)
+                    .Where(config=>Hash(config)==delta.BaseHash).Select(config=>baseline with {Configuration=config}).FirstOrDefault();
+        }
         if(baseline==null||Hash(baseline.Configuration)!=delta.BaseHash)throw new InvalidDataException("内置底版与分享者不一致。请使用相同 Mod 版本，或让分享者提供完整方案码／JSON。");
         var cards=baseline.Configuration.Cards.ToDictionary(c=>c.Id);
         foreach(var id in delta.Removed)if(!cards.Remove(id))throw new InvalidDataException("增量删除了不存在的牌。");

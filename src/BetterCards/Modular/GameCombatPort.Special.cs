@@ -20,6 +20,15 @@ internal sealed partial class GameCombatPort
     private FoolPrototypeCard Modular => (FoolPrototypeCard)card;
     internal async Task ApplyPower<T>(EffectTarget target,decimal amount,CancellationToken cancellation) where T:PowerModel,new()
     {
+        if(typeof(T)==typeof(StrengthPower) && target==EffectTarget.Self && Modular.ExecutingEffect?.Template=="RolePower.StrengthPower"){
+            if(VisualSource=="CARD.FRIENDSHIP")await CreatureCmd.TriggerAnim(card.Owner.Creature,"PowerUp",card.Owner.Character.PowerUpAnimDelay);
+            else if(VisualSource is "CARD.SHARED_FATE" or "CARD.RESONANCE")
+                await CreatureCmd.TriggerAnim(card.Owner.Creature,"Cast",card.Owner.Character.CastAnimDelay);
+        }
+        if (typeof(T)==typeof(WeakPower) && target==EffectTarget.SelectedEnemy &&
+            Modular.ExecutingEffect?.Template=="RolePower.WeakPower" &&
+            (Modular.Definition.Replaces ?? Modular.Definition.SourceCard) is "CARD.PUTREFY" or "CARD.THE_EMPRESS")
+            await CreatureCmd.TriggerAnim(card.Owner.Creature,"Cast",card.Owner.Character.CastAnimDelay);
         var recipients=target switch {
             EffectTarget.Self=>new[]{card.Owner.Creature},
             EffectTarget.SelectedAlly or EffectTarget.SelectedEnemy=>new[]{play.Target!},

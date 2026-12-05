@@ -39,6 +39,11 @@ internal static partial class ReviewedModuleText
     internal static string? TryDescribe(EffectDefinition e,int level,Func<string,string> number,Func<string,decimal>? value=null,bool cardText=false)
     {
         decimal V(string k)=>value?.Invoke(k)??e.Numbers[k].At(level);string N(string k)=>number(k);
+        if(e.Template=="SoulsPerEnergyX")return V("upgradeMode")>0?"将X张已升级的灵魂随机加入抽牌堆。":"将X张灵魂随机加入抽牌堆。";
+        if(e.Template is "StrengthLossPerEnergyX" or "WeakPerEnergyX"){
+            var amount=V("bonus")==0?"X":"X+"+N("bonus");
+            return e.Template=="WeakPerEnergyX"?$"给予目标{amount}层虚弱。":$"使目标失去{amount}点力量。";
+        }
         if(e.Template=="Role.MyShinies.0"){
             var hits=V("CalculationBase");
             var extra=V("CalculationExtra");

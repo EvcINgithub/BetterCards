@@ -138,7 +138,7 @@ public abstract partial class FoolPrototypeCard
     {
         get{
             if(ActiveEffects.Any(e=>e.Template=="Forge"))yield return HoverTipFactory.Static(StaticHoverTip.Forge);
-            if(ActiveEffects.Any(e=>e.Template=="SummonOsty"))yield return HoverTipFactory.Static(StaticHoverTip.SummonStatic);
+            if(ActiveEffects.Any(e=>e.Template is "SummonOsty" or "SummonPerEnergyX"))yield return HoverTipFactory.Static(StaticHoverTip.SummonStatic);
             if(ActiveEffects.Any(e=>e.Template=="EvokeFront" || e.Template.StartsWith("Role.MultiCast.")))yield return HoverTipFactory.Static(StaticHoverTip.Evoke);
             foreach(var id in ActiveEffects.Where(e=>e.Template.StartsWith("Channel.")).Select(e=>e.Template.Split('.')[1]).Distinct()){
                 var type=typeof(CardModel).Assembly.GetType("MegaCrit.Sts2.Core.Models.Orbs."+id)!;
@@ -154,8 +154,9 @@ public abstract partial class FoolPrototypeCard
                 if(e.Template.Contains("Vulnerable"))types.Add(typeof(VulnerablePower));
                 if(e.Template.Contains("Aim"))types.Add(typeof(AimPower));
             }
+            if(types.Remove(typeof(SoulboundPower)) || ActiveEffects.Any(e=>e.Template is SplitCardActions.SoulDraw or SplitCardActions.SoulDiscard or SplitCardActions.SoulHand or "SoulsPerEnergyX"))
+                yield return HoverTipFactory.FromCard(ModularRuntime.Replace(RoleCatalog.Native("Soul")));
             foreach(var type in types){
-                if(type==typeof(SoulboundPower)){yield return HoverTipFactory.FromCard(ModularRuntime.Replace(RoleCatalog.Native("Soul")));continue;}
                 yield return HoverTipFactory.FromPower(ModelDb.GetById<PowerModel>(ModelDb.GetId(type)));
             }
             if(ActiveEffects.Any(e=>e.Template.Contains("Sadness")||e.Template=="ApplyEnnui"))yield return SadnessToken.Tip();

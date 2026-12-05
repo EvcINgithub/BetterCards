@@ -75,6 +75,8 @@ public partial class EngineSmoke:Node
             if(OS.GetCmdlineUserArgs().Contains("--sadness-tag")){await SadnessTagSmoke.Run();GetTree().Quit();return;}
             if(OS.GetCmdlineUserArgs().Contains("--blade-tag")){await BladeTagSmoke.Run();GetTree().Quit();return;}
             if(OS.GetCmdlineUserArgs().Contains("--soul-tag")){await SoulTagSmoke.Run();GetTree().Quit();return;}
+            if(OS.GetCmdlineUserArgs().Contains("--split-actions")){await SplitActionSmoke.Run();GetTree().Quit();return;}
+            if(OS.GetCmdlineUserArgs().Contains("--card-action-review")){await CardActionReviewSmoke.Run();GetTree().Quit();return;}
             if(OS.GetCmdlineUserArgs().Contains("--module-fixes")){await ModuleFixSmoke.Run();ModuleReviewExport.Run();GetTree().Quit();return;}
             if(OS.GetCmdlineUserArgs().Contains("--module-review")){ModuleReviewExport.Run();GetTree().Quit();return;}
             if(OS.GetCmdlineUserArgs().Contains("--approved-wording")){ApprovedWordingSmoke.Run();GetTree().Quit();return;}

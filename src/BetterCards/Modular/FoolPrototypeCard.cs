@@ -80,9 +80,12 @@ public abstract partial class FoolPrototypeCard : CardModel, IModularCard
                 foreach(var (parameter,number) in effect.Numbers){
                     var key=effect.InstanceId+"_"+parameter;
                     var calculatedBase=ModularPresentation.IsCalculated(effect.Template)&&effect.Template is not ("ShootPerMelody" or "DamagePerMelodyHits");
-                    if(!calculatedBase && (parameter is "amount" or "fatalAmount") && ModularPresentation.IsDamage(effect.Template))
+                    if(effect.Template.StartsWith("Hit.",StringComparison.Ordinal) && parameter=="Damage")
+                        yield return new DamageVar(key,number.At(0),ValueProp.Move);
+                    else if(!calculatedBase && (parameter is "amount" or "fatalAmount") && ModularPresentation.IsDamage(effect.Template))
                         yield return new ModuleDamageVar(key,number.At(0),ValueProp.Move|(ModularPresentation.IsArrowDamage(effect.Template)?ValueProp.FromArrow:0),effect);
                     else if(parameter=="amount" && ModularPresentation.IsBlock(effect.Template))yield return new BlockVar(key,number.At(0),ValueProp.Move);
+                    else if(effect.Template=="DiscountPerEtherealPlayed" && parameter=="Energy")yield return new EnergyVar(key,(int)number.At(0));
                     else yield return new DynamicVar(key,number.At(0));
                 }
                 if(ModularPresentation.IsCalculated(effect.Template))yield return new ModuleResultVar(effect);

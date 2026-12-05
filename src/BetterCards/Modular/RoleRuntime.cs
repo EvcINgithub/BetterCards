@@ -66,14 +66,14 @@ internal static partial class RoleCatalog
         var actions=Actions.Where(a=>a.Name==name).ToArray();
         var keywords=native.Keywords.Select(k=>k.ToString()).ToList();var after=up.Keywords.Select(k=>k.ToString()).ToList();
         if(native.EnergyCost.Canonical<0 && !native.EnergyCost.CostsX && !keywords.Contains("Unplayable")){keywords.Add("Unplayable");after.Add("Unplayable");}
-        return new(){Id=ModelDb.GetId(typeof(FoolPrototypeCard).Assembly.GetType("BetterCards.Modular.BetterCardsRole_114_"+name)!).ToString(),
+        return SplitCardActions.ForDefaults(new ModularCardDefinition{Id=ModelDb.GetId(typeof(FoolPrototypeCard).Assembly.GetType("BetterCards.Modular.BetterCardsRole_114_"+name)!).ToString(),
             Replaces=native.Id.ToString(),Name=RoleText.Titles.GetValueOrDefault(native.Id.Entry,name),CardType=(name=="MadScience"?CardType.Attack:native.Type).ToString(),Rarity=native.Rarity.ToString(),
             VisualPool=name switch{"Caltrops" or "Distraction" or "Outmaneuver"=>"Silent","Clash" or "DualWield" or "Entrench"=>"Ironclad","HelloWorld" or "Rebound" or "RipAndTear" or "Stack"=>"Defect",_=>actions.FirstOrDefault()?.Pool??"Token"},RewardPool=actions.FirstOrDefault()?.Pool??"Token",
             Cost=new(native.EnergyCost.Canonical,up.EnergyCost.GetWithModifiers(CostModifiers.None)-native.EnergyCost.Canonical),
             XCost=native.EnergyCost.CostsX,StarCost=native.CanonicalStarCost<0?null:new(native.CanonicalStarCost,up.CurrentStarCost-native.CanonicalStarCost),StarXCost=native.HasStarCostX,MaximumUpgradeLevel=native.MaxUpgradeLevel,Tags=native.Tags.Select(t=>t.ToString()).ToList(),Keywords=keywords,
             KeywordChanges=keywords.Except(after).Select(k=>new KeywordChange(1,k,false)).Concat(after.Except(keywords).Select(k=>new KeywordChange(1,k,true))).ToList(),
             Effects=name=="DingyDagger"?[new(){InstanceId="effect1",Template="History113.ScalingDagger",Target=EffectTarget.SelectedEnemy,Numbers=new(){["amount"]=new(7),["perUpgrade"]=new(3),["acceleration"]=new(1)}}]:actions.Where(a=>!SpecialBridge.EmptyActions.Contains(Key(a))).Select(a=>new EffectDefinition{InstanceId="effect"+(a.Step+1),Template=a.Common??Key(a),Target=a.Recipient is null or "Native"?Target(native):Enum.Parse<EffectTarget>(a.Recipient),
-                Numbers=Numbers(a,native,up)}).ToList()};
+                Numbers=Numbers(a,native,up)}).ToList()});
     }
     private static Dictionary<string,LevelNumber> Numbers(RoleAction action,CardModel native,CardModel up)
     {
@@ -102,13 +102,16 @@ public abstract partial class FoolPrototypeCard
 {
     private string _roleModuleState="{}";
     [SavedProperty] public string RoleModuleState {get=>_roleModuleState;set{_roleModuleState=value;RestoreRoleGrowth();RestoreSpecialAdjustments();}}
-    private EffectDefinition RoleEffect(string name)=>ExecutingEffect is {} current && current.Template.StartsWith("Role."+name+".",StringComparison.Ordinal)?current:
+    private EffectDefinition RoleEffect(string name)=>ExecutingEffect is {} current && (current.Template.StartsWith("Role."+name+".",StringComparison.Ordinal) || current.Template=="Hit."+name)?current:
         ActiveEffects.First(e=>e.Template.StartsWith("Role."+name+".",StringComparison.Ordinal));
     private decimal RoleConfiguredValue(string name,string parameter){var effect=RoleEffect(name);return _definition.Effects.Single(e=>e.InstanceId==effect.InstanceId).Numbers[parameter].At(CurrentUpgradeLevel);}
     internal void ForRoleEffects(string name,Action action,string? instanceId=null)
     {foreach(var effect in ActiveEffects.Where(e=>e.Template.StartsWith("Role."+name+".",StringComparison.Ordinal) && (instanceId==null || e.InstanceId==instanceId))){var previous=ExecutingEffect;ExecutingEffect=effect;try{action();}finally{ExecutingEffect=previous;}}}
     internal bool RoleGainsBlock=>ActiveEffects.Any(e=>e.Template=="Role.SovereignBlade.0"?R_SovereignBlade_GetOwnerParryAmount(this)>0:RoleCatalog.Actions.Any(a=>a.Common==null && RoleCatalog.Key(a)==e.Template && a.GrantsBlock));
-    internal IEnumerable<string> RoleAssetPaths=>ActiveEffects.Where(e=>e.Template.StartsWith("Role.")).Select(e=>e.Template.Split('.')[1]).Distinct().SelectMany(name=>(IEnumerable<string>)AccessTools.Property(RoleCatalog.Native(name).GetType(),"ExtraRunAssetPaths").GetValue(RoleCatalog.Native(name))!);
+    internal IEnumerable<string> RoleAssetPaths=>ActiveEffects
+        .Where(e=>e.Template.StartsWith("Role.") || e.Template.StartsWith("Hit.") || e.Template=="ShivsHitAll")
+        .Select(e=>e.Template=="ShivsHitAll"?"FanOfKnives":e.Template.Split('.')[1]).Distinct()
+        .SelectMany(name=>(IEnumerable<string>)AccessTools.Property(RoleCatalog.Native(name).GetType(),"ExtraRunAssetPaths").GetValue(RoleCatalog.Native(name))!);
     private decimal RoleState(string name,string key,decimal initial=0)=>ConfigurationJson.Read<Dictionary<string,decimal>>(RoleModuleState).GetValueOrDefault(RoleEffect(name).InstanceId+"."+key,initial);
     private void SetRoleState(string name,string key,decimal value){var values=ConfigurationJson.Read<Dictionary<string,decimal>>(RoleModuleState);values[RoleEffect(name).InstanceId+"."+key]=value;_roleModuleState=ConfigurationJson.Write(values);}
     private void RestoreRoleGrowth()
