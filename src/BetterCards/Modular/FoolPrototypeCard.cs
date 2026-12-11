@@ -91,7 +91,7 @@ public abstract partial class FoolPrototypeCard : CardModel, IModularCard
                 if(ModularPresentation.IsCalculated(effect.Template))yield return new ModuleResultVar(effect);
                 if(BetterCards.Extensions.ActionExtensions.Get(effect.Template) is {} extension)
                     foreach(var value in extension.Module.Values)yield return new ExtensionResultVar(effect,extension.Module,value);
-                if(effect.Template=="GrowingAimOnKill")yield return new ModuleGrowthDisplayVar(effect);
+                if(effect.Template is "GrowingAimOnKill" or "GrowingAimOnShotKill")yield return new ModuleGrowthDisplayVar(effect);
             }
         }
     }

@@ -22,7 +22,19 @@ internal static partial class ModularRuntime
     private static CardConfiguration? _colorlessDefaults;
     internal static CardConfiguration ColorlessDefaults=>ConfigurationJson.Read<CardConfiguration>(ConfigurationJson.Write(_colorlessDefaults!));
     internal static CardConfiguration AllDefaults=>ConfigurationJson.Read<CardConfiguration>(ConfigurationJson.Write(_allDefaults!));
-    internal static CardConfiguration DefaultsFor(string version,string? scope=null)=>ConfigurationJson.Read<CardConfiguration>(ConfigurationJson.Write(scope=="AllCards"?AllDefaults with {Scope=scope,Cards=AllDefaults.Cards.Concat(ColorlessDefaults.Cards).Concat(SpecialDefaults.Cards).ToList()}:scope=="AllCharactersWithColorless"?AllDefaults with {Scope=scope,Cards=AllDefaults.Cards.Concat(ColorlessDefaults.Cards).ToList()}:scope=="AllCharacters"?_allDefaults!:version=="0.113"?_legacyDefaults!:version=="0.114"?_defaults!:throw new InvalidDataException("未知规则版本")));
+    internal static CardConfiguration DefaultsFor(string version,string? scope=null)
+    {
+        CardConfiguration source=scope switch {
+            "AllCards"=>_allDefaults! with {Scope=scope,Cards=[.._allDefaults.Cards,.._colorlessDefaults!.Cards,.._specialDefaults!.Cards]},
+            "AllCharactersWithColorless"=>_allDefaults! with {Scope=scope,Cards=[.._allDefaults.Cards,.._colorlessDefaults!.Cards]},
+            "AllCharacters"=>_allDefaults!,
+            _ when version=="0.113"=>_legacyDefaults!,
+            _ when version is "0.114" or "0.115"=>_defaults!,
+            _=>throw new InvalidDataException("未知规则版本")
+        };
+        if(version=="0.115")source=Version115.Apply(source);
+        return ConfigurationJson.Read<CardConfiguration>(ConfigurationJson.Write(source));
+    }
     private static CardConfiguration? _specialDefaults;
     internal static CardConfiguration SpecialDefaults=>_specialDefaults!;
     private static CardConfiguration? _draft;
@@ -50,12 +62,12 @@ internal static partial class ModularRuntime
         _allDefaults=RoleCatalog.Build(_defaults);
         _colorlessDefaults=RoleCatalog.ColorlessDefaults();
         _specialDefaults=RoleCatalog.SpecialDefaults();
-        var initial=!File.Exists(ProfilesPath)&&File.Exists(ConfigPath)?ConfigurationJson.Read<CardConfiguration>(File.ReadAllText(ConfigPath)):HistoricalProfiles.Read().Single(p=>p.Id=="builtin-history-114").Document.Configuration;
+        var initial=!File.Exists(ProfilesPath)&&File.Exists(ConfigPath)?ConfigurationJson.Read<CardConfiguration>(File.ReadAllText(ConfigPath)):HistoricalProfiles.Read().Single(p=>p.Id=="builtin-history-115").Document.Configuration;
         _profiles=new ConfigurationProfiles(ProfilesPath,initial,ValidateComplete,c=>ValidateComplete(c,true));
         BundledProfileCatalog.Install(_profiles);
         if(ProfileBlockReason(_profiles.Selected.Configuration) is {} blocked){
             StartupProfileNotice="方案「"+_profiles.Selected.Name+"」暂不可用，已保留并改用可用方案。\n"+blocked;
-            var fallback=_profiles.Read().Profiles.FirstOrDefault(p=>p.Id=="builtin-history-114"&&ProfileBlockReason(p.Configuration)==null)??_profiles.Read().Profiles.FirstOrDefault(p=>ProfileBlockReason(p.Configuration)==null);
+            var fallback=_profiles.Read().Profiles.FirstOrDefault(p=>p.Id=="builtin-history-115"&&ProfileBlockReason(p.Configuration)==null)??_profiles.Read().Profiles.FirstOrDefault(p=>ProfileBlockReason(p.Configuration)==null);
             if(fallback==null)throw new InvalidDataException(StartupProfileNotice);
             _profiles.Select(fallback.Id);Godot.GD.Print("[BetterCards] "+StartupProfileNotice);
         }
@@ -69,7 +81,7 @@ internal static partial class ModularRuntime
     {
         var errors=FoolPrototypeCatalog.Modules.Registry.Validate(config,allowUnavailableExtensions).ToList();
         if(errors.Count>0)throw new InvalidDataException(string.Join("\n",errors));
-        if(_defaults!=null && config.Cards!=null && config.RuleVersion is "0.113" or "0.114"){
+        if(_defaults!=null && config.Cards!=null && config.RuleVersion is "0.113" or "0.114" or "0.115"){
             var known=_defaults.Cards.Concat(_legacyDefaults?.Cards??[]).Concat(_allDefaults?.Cards??[]).Concat(_colorlessDefaults?.Cards??[]).Concat(_specialDefaults?.Cards??[]).Concat(HistoricalExtras.Definitions).DistinctBy(c=>c.Id).ToDictionary(c=>c.Id);
             foreach(var card in config.Cards.Where(c=>c!=null)){
                 if(card.Id.StartsWith(PoolCompatibility.Prefix,StringComparison.Ordinal))errors.Add("系统占位身份不可用于自定义牌："+card.Id);

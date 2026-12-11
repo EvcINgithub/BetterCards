@@ -14,11 +14,11 @@ internal static class ModuleGlowSmoke
         var previous=ModularRuntime.Profiles.SelectedId;
         try
         {
-            ModularRuntime.SelectProfile("builtin-history-114");
+            ModularRuntime.SelectProfile("builtin-history-115");
             var types=typeof(CardModel).Assembly.GetTypes().Where(t=>t.Namespace=="MegaCrit.Sts2.Core.Models.Cards"
                 && t.GetProperties(BindingFlags.NonPublic|BindingFlags.Instance|BindingFlags.DeclaredOnly)
                     .Any(p=>p.Name is "ShouldGlowGoldInternal" or "ShouldGlowRedInternal")).ToArray();
-            Check(types.Length==55,"Native glow inventory changed");
+            Check(types.Length==56,"Native glow inventory changed");
             using(var battle=new RoleMechanismSmoke.Battle("glow-parity"))
             {
                 battle.Reset();
@@ -87,7 +87,7 @@ internal static class ModuleGlowSmoke
             }
             finally
             {
-                ModularRuntime.SelectProfile("builtin-history-114");
+                ModularRuntime.SelectProfile("builtin-history-115");
                 ModularRuntime.DeleteProfile(profile);
             }
             ModularRuntime.SelectProfile("builtin-history-113");
@@ -119,7 +119,7 @@ internal static class ModuleGlowSmoke
             }
         }
         finally { ModularRuntime.SelectProfile(previous); }
-        GD.Print("PASS: gold and red parity for all 55 native glowing cards in three combat states, detached previews, moved effects, upgrade ranges, duplicate thresholds and historical 0.113/0.99 rules.");
+        GD.Print("PASS: gold and red parity for all 56 native glowing cards in three combat states, detached previews, moved effects, upgrade ranges, duplicate thresholds and historical 0.113/0.99 rules.");
     }
 
     private static void Check(bool ok,string message)

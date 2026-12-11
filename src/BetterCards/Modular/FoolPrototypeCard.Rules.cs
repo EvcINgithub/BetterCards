@@ -37,8 +37,8 @@ public abstract partial class FoolPrototypeCard
     {
         modifiedCost=originalCost;if(card!=this || Owner==null || originalCost<=0)return false;
         foreach(var e in ActiveEffects){
-            if(e.Template=="ReduceCostPerMelody")modifiedCost-=Value(e,"amount")*MelodyCmd.MelodiesThisTurn(Owner);
-            if(e.Template=="ReduceCostAfterWahOrKi" && (MelodyCmd.PlayedWahThisTurn(Owner)||MelodyCmd.PlayedKiThisTurn(Owner)))modifiedCost-=Value(e,"amount");
+            if(e.Template=="ReduceCostPerMelody")modifiedCost-=Value(e,"amount")*MelodyCmd.MelodyCount(Owner);
+            if(e.Template=="ReduceCostAfterWahOrKi" && (MelodyCmd.HasWahMelody(Owner)||MelodyCmd.HasKiMelody(Owner)))modifiedCost-=Value(e,"amount");
         }
         modifiedCost=Math.Max(0,modifiedCost);return modifiedCost!=originalCost;
     }

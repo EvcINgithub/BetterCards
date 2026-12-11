@@ -14,17 +14,17 @@ public abstract partial class FoolPrototypeCard
 
     private bool ModuleGlowsGold(EffectDefinition effect) => effect.Template switch
     {
-        "DamageImpaledGainEnergy" or "DamageImpaledDraw" or "ImpaledDamageWeakVulnerable" =>
+        "DamageMultiplyIfImpaled" or "DamageImpaledGainEnergy" or "DamageImpaledDraw" or "ImpaledDamageWeakVulnerable" =>
             CombatState!.HittableEnemies.Any(ArrowCmd.CreatureIsImpaledByArrow),
         "DislodgeAndTopDiscard" or "DislodgeAndDraw" or "DislodgeAndVulnerable" or "DislodgeAllOwnedArrows" =>
             CombatState!.HittableEnemies.Any(enemy => ArrowCmd.CreatureIsImpaledByPlayersArrow(enemy, Owner)),
         "EnergyOnArrowDislodged" => CombatState!.HittableEnemies.Any(enemy =>
             enemy.GetPowerInstances<ImpaledPower>().FirstOrDefault(power => power.Applier == Owner.Creature)?.HitCounter == 1),
         "BlockAgainIfArrowAvailable" or "RetrieveShootIfArrowAvailable" => ArrowCmd.PlayerHasAnyArrows(Owner),
-        "ReduceCostAfterWahOrKi" => MelodyCmd.PlayedWahThisTurn(Owner) || MelodyCmd.PlayedKiThisTurn(Owner),
-        "RetainHandAfterWahOrCho" => MelodyCmd.PlayedWahThisTurn(Owner) || MelodyCmd.PlayedChoThisTurn(Owner),
-        "DamageAgainAfterChoOrKi" => MelodyCmd.PlayedChoThisTurn(Owner) || MelodyCmd.PlayedKiThisTurn(Owner),
-        "ReduceCostPerMelody" => MelodyCmd.MelodiesThisTurn(Owner) > 0,
+        "ReduceCostAfterWahOrKi" => MelodyCmd.HasWahMelody(Owner) || MelodyCmd.HasKiMelody(Owner),
+        "RetainHandAfterWahOrCho" => MelodyCmd.HasWahMelody(Owner) || MelodyCmd.HasChoMelody(Owner),
+        "DamageAgainAfterChoOrKi" => MelodyCmd.HasChoMelody(Owner) || MelodyCmd.HasKiMelody(Owner),
+        "ReduceCostPerMelody" => MelodyCmd.MelodyCount(Owner) > 0,
         "Role.BubbleBubble.0" => CombatState!.HittableEnemies.Any(enemy => enemy.HasPower<PoisonPower>()),
         "Role.Dismantle.0" => CombatState!.HittableEnemies.Any(enemy => enemy.HasPower<VulnerablePower>()),
         "Role.GoForTheEyes.1" => CombatState!.HittableEnemies.Any(enemy => enemy.Monster?.IntendsToAttack == true),

@@ -20,7 +20,7 @@ public partial class Main:Node
         }
         new Harmony("BetterCards").PatchAll(Assembly.GetExecutingAssembly());
         CardArtStore.InitializeDirectory();
-        GD.Print("[BetterCards] 0.114 all-character modular cards; preserved Fool 0.113 profiles, fully unlocked cards and guarded run snapshots.");
+        GD.Print("[BetterCards] 0.115 modular cards and historical presets, fully unlocked cards and guarded run snapshots.");
     }
 }
 [HarmonyPatch(typeof(NSettingsScreen),"_Ready")]

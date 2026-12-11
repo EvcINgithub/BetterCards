@@ -29,6 +29,13 @@ internal static class FoolSpecialTemplates
         Add("ApplyEnnui","每回合额外抽 {amount} 张牌，并在抽牌前生成 {sadness} 张悲伤。","amount,sadness");
         Rule("EnergyOnArrowDislodged","此牌拔出你的箭矢时，获得 {amount} 点能量。","amount");
         Add("ExhaustShotsCreateTheShot","消耗战斗中所有未消耗的射击牌，生成绝响之箭。生成牌升级 {upgrade} 次；每张消耗牌增加其伤害。","upgrade");
+        registry.Register(new("BlockRepeatedPerMelody",EffectTiming.OnPlay,new HashSet<EffectTarget>{EffectTarget.Self},
+            [new("amount",0,int.MaxValue),new("hits",0,999),new("perMelody",0,999)],
+            (e,l)=>$"获得{e.Numbers["amount"].At(l)}点格挡{e.Numbers["hits"].At(l)}次，每种旋律额外获得{e.Numbers["perMelody"].At(l)}次。"));
+        executor.Register("BlockRepeatedPerMelody",(e,l,p,c)=>((GameCombatPort)p).ExecuteSpecial(e,l,c));
+        Add("LoseAllMelodies","失去所有旋律。");
+        Add("GiveHandEthereal","选择手牌中的{count}张牌，使其获得虚无。","count");
+        Add("GrowingAimOnShotKill","获得{amount}点瞄准。如果你的下一次射击击杀敌人，此牌的瞄准永久增加{growth}点。","amount,growth");
         Add("BlockPerMelody","获得 {amount} 点格挡，本回合每种不同音律额外获得 {perMelody} 点格挡。","amount,perMelody");
         Enemy("ShootWithAimMultiplier","射出一支箭，造成 {amount} 点伤害。瞄准加成乘以 {multiplier}。","amount,multiplier");
         Enemy("ShootWeakVulnerable","射出一支箭，造成 {amount} 点伤害；成功射出后给予目标 {power} 层虚弱与易伤。","amount,power");

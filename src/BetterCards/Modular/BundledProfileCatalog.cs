@@ -6,16 +6,20 @@ internal static class BundledProfileCatalog
         .Concat(HistoricalProfiles.Read(splitActions)).Select(p=>{
             var version=p.Id=="builtin-all-complete-0099"?"0.99":"0."+p.Id.Split('-')[^1];
             return new ConfigurationProfile(p.Id,version+" 全卡方案",p.Document.Configuration){Description=
-                $"卡牌采用 {version} 规则；愚者采用 {(version=="0.113"?"0.113":"0.114")}。全部解锁，可自由编辑。怪物与事件沿用游戏 0.114。"};
+                $"卡牌采用 {version} 规则；愚者采用 {(version is "0.113" or "0.115"?version:"0.114")}。全部解锁，可自由编辑。怪物与事件沿用游戏 0.115。"};
         }).ToArray();
     internal static void Install(ConfigurationProfiles profiles)
     {
         var desired=Current();
         var legacy=BuiltIn099Profiles.Read(false).Concat(HistoricalProfiles.Read(false)).ToDictionary(p=>p.Id,p=>new List<CardConfiguration>{p.Document.Configuration});
-        foreach(var versions in legacy.Values)
+        foreach(var (id,versions) in legacy){
             versions.AddRange(PreviousSplits(versions[0]));
+            // Retired role-only presets may already use the current split actions.
+            if(!id.StartsWith("builtin-history-"))
+                versions.Add(SplitCardActions.ForDefaults(versions[0]));
+        }
         foreach(var p in HistoricalProfiles.Read(false)){
-            legacy[p.Id+"-fightme-fix"]=[p.Document.Configuration];
+            legacy[p.Id+"-fightme-fix"]=[..legacy[p.Id],desired.Single(d=>d.Id==p.Id).Configuration];
             var old=ConfigurationJson.Read<CardConfiguration>(ConfigurationJson.Write(p.Document.Configuration));
             var effect=old.Cards.FirstOrDefault(c=>c.Replaces=="CARD.FIGHT_ME")?.Effects.FirstOrDefault(e=>e.Template=="RolePower.StrengthPower"&&e.Target==EffectTarget.SelectedEnemy);
             if(effect!=null){effect.Numbers["amount"]=new(3,1);legacy[p.Id].Add(old);}

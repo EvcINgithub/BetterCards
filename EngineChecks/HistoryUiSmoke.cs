@@ -17,7 +17,7 @@ static class HistoryUiSmoke
   foreach(var document in BundledProfileCatalog.Current().Where(p=>p.Id.StartsWith("builtin-history-"))){var id=document.Id;
    var i=Enumerable.Range(0,list.ItemCount).Single(i=>list.GetItemMetadata(i).AsString()==id);list.Select(i);AccessTools.Method(panel.GetType(),"Choose").Invoke(panel,[(long)i]);
    Check(Field<LineEdit>(panel,"_name").Text==document.Name&&Field<TextEdit>(panel,"_description").Text==document.Description,"Historical name/description "+id);
-   Check(Field<Label>(panel,"_info").Text.StartsWith("适用游戏 0.114.0"),"Runtime version label must not masquerade as historical rules");
+   Check(Field<Label>(panel,"_info").Text.StartsWith("适用游戏 0.115.0"),"Runtime version label must not masquerade as historical rules");
    AccessTools.Method(panel.GetType(),"LoadSelected").Invoke(panel,null);Check(ModularRuntime.Profiles.SelectedId==id&&ModularRuntime.Cards.Count==document.Configuration.Cards.Count,"UI load "+id);
   }
   var profileSearch=Field<LineEdit>(panel,"_search");

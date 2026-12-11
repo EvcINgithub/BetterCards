@@ -9,7 +9,14 @@ internal static class HistoricalProfiles
             using var stream=assembly.GetManifestResourceStream(resource)!;using var reader=new StreamReader(stream);
             var version=resource.Split('.')[2][1..];
             var document = ConfigurationJson.Read<ConfigurationProfileDocument>(reader.ReadToEnd());
-            yield return ("builtin-history-"+version,splitActions ? document with { Configuration = SplitCardActions.ForDefaults(document.Configuration) } : document);
+            if(splitActions)document=document with {Configuration=SplitCardActions.ForDefaults(document.Configuration)};
+            yield return ("builtin-history-"+version,document);
+            if(version=="114"){
+                yield return ("builtin-history-115",document with {
+                    Name="0.115 全卡方案", Description="游戏 0.115.0 的卡牌规则。",
+                    Configuration=Version115.Apply(document.Configuration)
+                });
+            }
         }
     }
     internal static void Install(ConfigurationProfiles profiles)

@@ -46,8 +46,8 @@ internal static class CardActionReviewSmoke
             }
         }finally{ModularRuntime.SelectProfile(selected);}
         var groups=rows.GroupBy(r=>r.Key).ToList();
-        var report=new List<string>{"# 内置底版卡牌动作复核（0.16.23）","",
-            $"范围包括全部 15 套公开底版，共 {rows.Count} 条卡牌记录。按原牌身份合并后有 {groups.Count} 张，其中 {groups.Count(g=>g.Any(r=>r.Changed))} 张在至少一个版本调整了动作组合。独立新增牌按自身身份统计。",
+        var report=new List<string>{"# 内置底版卡牌动作复核（0.17.0）","",
+            $"范围包括全部 16 套公开底版，共 {rows.Count} 条卡牌记录。按原牌身份合并后有 {groups.Count} 张，其中 {groups.Count(g=>g.Any(r=>r.Changed))} 张在至少一个版本调整了动作组合。独立新增牌按自身身份统计。",
             "",$"与 0.16.21 对比，实际引擎完成 {comparisons} 组打出结算对照。相同的旧卡牌定义只测试一次；各底版均单独通过配置校验。测试使用本地单人战场。",
             "","同一张牌在不同版本有不同动作时分行列出。表内列出动作及其顺序，独立的参数和升级数值以相应版本底版为准。旧自定义方案保留原定义。",
             "","震荡波逐个敌人施加虚弱和易伤。闪躲翻滚取本次实际获得的格挡。命运之轮在抽牌后才自动打出因弃牌触发的狡黠牌。这些结算保留原有顺序。",
@@ -55,7 +55,7 @@ internal static class CardActionReviewSmoke
         foreach(var g in groups.OrderBy(g=>g.First().Pool).ThenBy(g=>g.First().Name,StringComparer.Ordinal))
             foreach(var variant in g.GroupBy(r=>(r.Name,r.Pool,r.Actions,r.Changed))){
                 var versions=variant.Select(v=>v.Version).Distinct().OrderBy(v=>int.Parse(v.Split('.')[1])).ToArray();
-                report.Add($"| {variant.Key.Name} | {variant.Key.Pool} | {(versions.Length==15?"全部":string.Join("、",versions))} | {(variant.Key.Changed?"复用或拆分":"沿用")} | {(variant.Key.Actions.Length==0?"无动作":variant.Key.Actions.Replace("|","\\|"))} |");
+                report.Add($"| {variant.Key.Name} | {variant.Key.Pool} | {(versions.Length==16?"全部":string.Join("、",versions))} | {(variant.Key.Changed?"复用或拆分":"沿用")} | {(variant.Key.Actions.Length==0?"无动作":variant.Key.Actions.Replace("|","\\|"))} |");
             }
         var path=System.Environment.GetEnvironmentVariable("BETTERCARDS_REVIEW_REPORT");
         if(!string.IsNullOrEmpty(path))System.IO.File.WriteAllLines(path,report);

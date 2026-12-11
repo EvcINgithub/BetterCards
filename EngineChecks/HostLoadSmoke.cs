@@ -35,7 +35,7 @@ static class HostLoadSmoke
   void Check(bool ok,string why){if(!ok)throw new Exception("Host load: "+why);n++;}
   void Refused(Action action,string why){bool failed=false;try{action();}catch{failed=true;}Check(failed,why);}
   SerializableRun Copy(SerializableRun save)=>System.Text.Json.JsonSerializer.Deserialize(JsonSerializationUtility.ToJson(save),JsonSerializationUtility.GetTypeInfo<SerializableRun>())!;
-  foreach(var hostId in new[]{"builtin-fool-0113","builtin-all-complete-0099","builtin-history-100","builtin-history-109","builtin-history-111","builtin-history-113","builtin-history-114"}){
+  foreach(var hostId in new[]{"builtin-fool-0113","builtin-all-complete-0099","builtin-history-100","builtin-history-109","builtin-history-111","builtin-history-113","builtin-history-114","builtin-history-115"}){
    ModularRuntime.SelectProfile(hostId);var count=ModularRuntime.Cards.Count;
    SerializableRun save;
    using(var b=new RoleMechanismSmoke.Battle("host-load-"+hostId)){

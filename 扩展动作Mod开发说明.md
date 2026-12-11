@@ -1,6 +1,6 @@
 # BetterCards 扩展动作 Mod 开发说明（API 1）
 
-本文档对应 BetterCards 0.16.2 的 API 1（自 0.15.0 引入）、游戏 0.114.0 与 .NET 9。扩展作为独立 Mod 运行，无需修改 BetterCards 源码，也不依赖 RitsuLib。
+本文档对应 BetterCards 0.17.0 的 API 1（自 0.15.0 引入）、游戏 0.115.0 与 .NET 9。扩展作为独立 Mod 运行，无需修改 BetterCards 源码，也不依赖 RitsuLib。
 
 接口概览与兼容性说明见 [扩展动作接口概览](扩展动作接口概览.md)。
 
@@ -21,7 +21,7 @@
 
 ## 编译示例
 
-示例源码位于 [examples/BetterCardsExampleActions](examples/BetterCardsExampleActions)，需要 .NET 9 SDK 和游戏 0.114.0 本地程序集。
+示例源码位于 [examples/BetterCardsExampleActions](examples/BetterCardsExampleActions)，需要 .NET 9 SDK 和游戏 0.115.0 本地程序集。
 
 先在仓库根目录运行 `tools/build.ps1` 编译主 Mod（示例默认引用主项目的构建产物），再进入示例目录执行：
 
@@ -59,7 +59,7 @@ ActionExtensions.Register(
   "version": "1.0.0",
   "has_pck": false,
   "has_dll": true,
-  "min_game_version": "0.114.0",
+  "min_game_version": "0.115.0",
   "dependencies": [{ "id": "BetterCards", "min_version": "0.15.0" }],
   "affects_gameplay": true
 }

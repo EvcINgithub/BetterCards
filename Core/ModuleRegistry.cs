@@ -35,7 +35,7 @@ public sealed class ModuleRegistry
     {
         var errors = new List<string>();
         if (config.SchemaVersion != 2) errors.Add("Unsupported schemaVersion.");
-        if (config.RuntimeVersion != "0.114.0" || config.RuleVersion is not ("0.113" or "0.114")) errors.Add("Unsupported game/rule version.");
+        if (config.RuntimeVersion is not ("0.114.0" or CardConfiguration.CurrentRuntime) || config.RuleVersion is not ("0.113" or "0.114" or "0.115")) errors.Add("Unsupported game/rule version.");
         if(config.Scope is not (null or "AllCharacters" or "AllCharactersWithColorless" or "AllCards"))errors.Add("Unsupported configuration scope.");
         // RuleVersion is retained as legacy catalog metadata. Effects carry historical behavior.
         if (config.Cards is null) return ["cards must not be null."];

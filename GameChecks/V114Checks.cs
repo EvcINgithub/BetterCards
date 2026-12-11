@@ -13,7 +13,8 @@ static class V114Checks
     internal static void Run()
     {
         var checks=0;void Check(bool value,string name){if(!value)throw new Exception("0.114 baseline: "+name);checks++;}
-        ModularRuntime.SelectProfile("builtin-fool-0114");
+        var currentId=ModularRuntime.CreateProfile("0.115 愚者对照",ModularRuntime.DefaultsFor("0.115"));
+        ModularRuntime.SelectProfile(currentId);
         Check(ModularRuntime.Cards.Count==94,"94 definitions");
         var originals=((CardModel[])AccessTools.Method(typeof(FoolCardPool),"GenerateAllCards").Invoke(ModelDb.CardPool<FoolCardPool>(),null)!).Concat(new CardModel[]{ModelDb.Card<Sadness>(),ModelDb.Card<Joy>(),ModelDb.Card<TheShot>()}).ToArray();
         Check(originals.Select(c=>c.Id.ToString()).ToHashSet().SetEquals(ModularRuntime.Cards.Select(c=>c.Definition.Replaces!)),"Native full identity coverage");
@@ -48,7 +49,7 @@ static class V114Checks
         moved.Cards[movedIndex]=moved.Cards[movedIndex] with {RewardPool="Ironclad"};
         var movedId=ModularRuntime.CreateProfile("异色牌池解锁检查",moved);ModularRuntime.SelectProfile(movedId);
         Check(ModelDb.CardPool<IroncladCardPool>().GetUnlockedCards(UnlockState.none,CardMultiplayerConstraint.SingleplayerOnly).Any(c=>c is BetterCardsFool_114_TwinShot),"Moved modular card was progress gated");
-        ModularRuntime.SelectProfile("builtin-fool-0114");ModularRuntime.DeleteProfile(movedId);
+        ModularRuntime.SelectProfile("builtin-fool-0114");ModularRuntime.DeleteProfile(movedId);ModularRuntime.DeleteProfile(currentId);
         var migrationPath=Path.Combine(Path.GetTempPath(),"BetterCardsMigration",Guid.NewGuid().ToString("N"),"profiles.json");
         var oldStore=new ConfigurationProfiles(migrationPath,ModularRuntime.DefaultsFor("0.113"),ModularRuntime.ValidateComplete);
         var oldId=oldStore.Selected.Id;var oldContent=ConfigurationJson.Write(oldStore.Selected.Configuration);
@@ -57,7 +58,7 @@ static class V114Checks
         Check(reopened.Selected.Id==oldId&&ConfigurationJson.Write(reopened.Selected.Configuration)==oldContent,"Adding new defaults overwrote old selection or rules");
         Check(reopened.Read().Profiles.Any(p=>p.Configuration.RuleVersion=="0.114"),"0.114 built-in did not persist on upgrade");
         var player=LegacyPowerChecks.Player();var ki=(FoolPrototypeCard)ModelDb.Card<BetterCardsFool_113_KiChant>().ToMutable();ki.Owner=player;
-        var verse=LegacyPowerChecks.Power<KiVersePower>(player);Check(verse.ModifyCardPlayCount(ki,null,1)==1,"0.114 Ki Verse repeats Ki-only");
+        var verse=LegacyPowerChecks.Power<BetterCardsFool_114_KiVersePower>(player);Check(verse.ModifyCardPlayCount(ki,null,1)==1,"0.114 Ki Verse repeats Ki-only");
         var cho=(FoolPrototypeCard)ModelDb.Card<BetterCardsFool_113_ChoLimbs>().ToMutable();cho.Owner=player;
         Check(verse.ModifyCardPlayCount(cho,null,1)>1,"0.114 Ki Verse does not repeat Cho");
         var stretch=LegacyPowerChecks.Power<StretchPower>(player);LegacyPowerChecks.Set(stretch,"_amount",5);var play=LegacyPowerChecks.Play(cho);
@@ -70,7 +71,7 @@ static class V114Checks
         Check(ModularRuntime.Cards.Count==93&&ModelDb.CardPool<FoolCardPool>().AllCards.Count()==90,"Switch back leaked 0.114 cards");
         ModularRuntime.SelectProfile("builtin-fool-0114");ModularRuntime.Restore(saved);Check(ModularRuntime.Active!.Read().RuleVersion=="0.114","Matching 0.114 save rejected");ModularRuntime.End();
         File.WriteAllText(Path.Combine(AppContext.BaseDirectory,"fool-0.114-default.json"),ConfigurationJson.Write(ModularRuntime.Defaults));
-        Console.WriteLine($"PASS: {checks} 0.114 baseline/unlock/profile assertions across 94 cards.");
+        Console.WriteLine($"PASS: {checks} 0.115 native parity and historical 0.114 baseline/unlock/profile assertions across 94 cards.");
     }
 }
 

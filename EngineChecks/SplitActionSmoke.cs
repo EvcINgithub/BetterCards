@@ -116,7 +116,7 @@ internal static class SplitActionSmoke
             ModularRuntime.SelectProfile(previous);
             ModularRuntime.DeleteProfile(customId);
         }
-        GD.Print("PASS: 15 presets, four previous BC2 bases, 22 before/after card comparisons at base and upgrade, moved rule and independent Soul generation.");
+        GD.Print("PASS: 16 presets, five previous BC2 bases, 22 before/after card comparisons at base and upgrade, moved rule and independent Soul generation.");
     }
 
     private static async Task<Dictionary<string,string>> Outcomes(string profile)

@@ -11,8 +11,8 @@ static class ProfileWorkflowSmoke
         T Field<T>(object instance,string field)=>(T)AccessTools.Field(instance.GetType(),field).GetValue(instance)!;
         void Call(object instance,string method)=>AccessTools.Method(instance.GetType(),method).Invoke(instance,null);
         var defaults=BundledProfileCatalog.Current();
-        Check(defaults.Length==15&&defaults.Select(p=>p.Name).Distinct().Count()==15,"One preset per available version");
-        Check(ModularRuntime.Profiles.Profiles.Count==15&&ModularRuntime.Profiles.SelectedId=="builtin-history-114","Clean install defaults");
+        Check(defaults.Length==16&&defaults.Select(p=>p.Name).Distinct().Count()==16,"One preset per available version");
+        Check(ModularRuntime.Profiles.Profiles.Count==16&&ModularRuntime.Profiles.SelectedId=="builtin-history-115","Clean install defaults");
         Check(defaults.All(p=>p.Description.Length<120&&!p.Description.Contains("github")),"Concise product descriptions");
         var v99=defaults.Single(p=>p.Id=="builtin-all-complete-0099").Configuration;
         var v113=defaults.Single(p=>p.Id=="builtin-history-113").Configuration;
@@ -40,7 +40,7 @@ static class ProfileWorkflowSmoke
         var custom=store.Create("我的方案",v99,"自己的描述");
         store.Select("builtin-history-113");var edited=ConfigurationJson.Read<CardConfiguration>(ConfigurationJson.Write(v113));edited.Cards[0]=edited.Cards[0] with{Name="我的卡牌修改"};store.Save(edited);
         BundledProfileCatalog.Install(store);
-        Check(store.Read().Profiles.Count==17,"Retired defaults pruned and edited preset preserved");
+        Check(store.Read().Profiles.Count==18,"Retired defaults pruned and edited preset preserved");
         Check(ConfigurationJson.Write(store.Selected.Configuration)==ConfigurationJson.Write(edited)&&store.Selected.Id.StartsWith("preserved-"),"Selected edited rules survive migration");
         Check(store.Read().Profiles.Single(p=>p.Id==custom).Description=="自己的描述","Custom metadata untouched");
         Check(System.IO.File.Exists(path+".before-catalog-cleanup.json"),"Migration backup");

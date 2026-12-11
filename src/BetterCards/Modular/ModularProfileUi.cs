@@ -7,7 +7,7 @@ namespace BetterCards.Modular;
 
 internal sealed partial class ModularEditorOverlay
 {
-    internal void RefreshScope(){_scope.Text=$"当前已加载：{ModularRuntime.SelectedProfileName} · 游戏 {_draft.RuntimeVersion} · {_draft.Cards.Count} 张牌 · 全部解锁"+(ModularRuntime.Active!=null?"\n对局中提示：当前编辑的是后续新局方案，保存后不会影响进行中的对局。":"");_scope.AutowrapMode=TextServer.AutowrapMode.WordSmart;_scope.AddThemeColorOverride("font_color",new Color(ModularRuntime.Active!=null?"#F2C94C":"#E1D3AC"));}
+    internal void RefreshScope(){_scope.Text=$"当前已加载：{ModularRuntime.SelectedProfileName} · 游戏 {BetterCards.Core.CardConfiguration.CurrentRuntime} · {_draft.Cards.Count} 张牌 · 全部解锁"+(ModularRuntime.Active!=null?"\n对局中提示：当前编辑的是后续新局方案，保存后不会影响进行中的对局。":"");_scope.AutowrapMode=TextServer.AutowrapMode.WordSmart;_scope.AddThemeColorOverride("font_color",new Color(ModularRuntime.Active!=null?"#F2C94C":"#E1D3AC"));}
     internal BetterCards.Core.CardConfiguration CaptureProfileDraft()
     {
         if(!Capture())throw new InvalidDataException(_status.Text);

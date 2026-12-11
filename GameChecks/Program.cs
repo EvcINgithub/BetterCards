@@ -47,7 +47,7 @@ static class GameChecks
         Check(((MegaCrit.Sts2.Core.Localization.DynamicVars.DamageVar)shot.DynamicVars["shot_amount"]).Props.HasFlag(MegaCrit.Sts2.Core.ValueProps.ValueProp.FromArrow),"Arrow preview lost FromArrow modifier");
         Check(ModelDb.GetById<CardModel>(ModelDb.GetId(typeof(BetterCardsFool_113_Sadness))).EnergyCost.Canonical==-1,"Sadness must retain original unplayable cost");
         Check(ModelDb.GetById<CardModel>(ModelDb.GetId(typeof(BetterCardsFool_113_WahSweep))).TargetType==MegaCrit.Sts2.Core.Entities.Cards.TargetType.AllEnemies,"Sweep target must be all enemies");
-        Console.WriteLine($"PASS: {count} native 0.114 model checks (registration, isolated identity, clone, upgrade, description). No combat/UI claim.");
+        Console.WriteLine($"PASS: {count} native 0.115 model checks (registration, isolated identity, clone, upgrade, description). No combat/UI claim.");
     }
 }
 

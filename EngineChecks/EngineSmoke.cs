@@ -69,6 +69,7 @@ public partial class EngineSmoke:Node
             AccessTools.Property(typeof(LocManager),"Language").SetValue(loc,"zhs");
             AccessTools.Method(typeof(LocManager),"LoadLocFormatters").Invoke(loc,null);
             AccessTools.Property(typeof(LocManager),"Instance").SetValue(null,loc);
+            if(OS.GetCmdlineUserArgs().Contains("--version-115")){await Version115Smoke.Run();GetTree().Quit();return;}
             if(OS.GetCmdlineUserArgs().Contains("--module-glow")){await ModuleGlowSmoke.Run();GetTree().Quit();return;}
             if(OS.GetCmdlineUserArgs().Contains("--protected-specials")){ProtectedSpecialSmoke.Run();GetTree().Quit();return;}
             if(OS.GetCmdlineUserArgs().Contains("--jack-of-all-trades")){await JackOfAllTradesSmoke.Run();GetTree().Quit();return;}

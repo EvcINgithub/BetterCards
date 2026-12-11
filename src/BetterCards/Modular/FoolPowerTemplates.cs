@@ -11,17 +11,21 @@ internal static class FoolPowerTemplates
     internal static readonly Dictionary<string,Type> PowerTypes=new();
     internal static void Register(ModuleRegistry registry, EffectExecutor executor)
     {
-        Add<TunePower>("TunePower",registry,executor);
-        Add<KiVersePower>("KiVersePower",registry,executor);
+        Add<BetterCardsFool_114_TunePower>("TunePower",registry,executor);
+        Add<TunePower>("Tune115",registry,executor);
+        Add<BetterCardsFool_114_KiVersePower>("KiVersePower",registry,executor);
+        Add<KiVersePower>("KiVerse115",registry,executor);
         Add<MythicFormPower>("MythicFormPower",registry,executor);
         Add<QuietusPower>("QuietusPower",registry,executor);
         Add<EnsemblePower>("EnsemblePower",registry,executor);
         Add<ArcheryPower>("ArcheryPower",registry,executor);
         Add<HiddenRootsPower>("HiddenRootsPower",registry,executor);
         Add<SongPathPower>("SongPathPower",registry,executor);
-        Add<ViolentChordPower>("ViolentChordPower",registry,executor);
+        Add<BetterCardsFool_114_ViolentChordPower>("ViolentChordPower",registry,executor);
+        Add<ViolentChordPower>("ViolentChord115",registry,executor);
         Add<SimpletonPower>("SimpletonPower",registry,executor);
-        Add<YahPower>("YahPower",registry,executor);
+        Add<BetterCardsFool_114_YahPower>("YahPower",registry,executor);
+        Add<YahPower>("Yah115",registry,executor);
         Add<SerratedArrowsPower>("SerratedArrowsPower",registry,executor);
         Add<MotifPower>("MotifPower",registry,executor);
         Add<LostLutePower>("LostLutePower",registry,executor);

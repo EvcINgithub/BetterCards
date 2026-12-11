@@ -14,6 +14,7 @@ using MegaCrit.Sts2.Core.Models.Cards;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Rewards;
+using MegaCrit.Sts2.Core.Models.Blitz;
 using MegaCrit.Sts2.Core.Rooms;
 using MegaCrit.Sts2.Core.Runs;
 using MegaCrit.Sts2.Core.ValueProps;
@@ -35,7 +36,10 @@ if (currentRoom is CombatRoom combatRoom)
 				.Execute(choiceContext);
 			if (shouldTriggerFatal && attackCommand.Results.SelectMany((List<DamageResult> r) => r).Any((DamageResult r) => r.WasTargetKilled))
 			{
-				combatRoom.AddExtraReward(base.Owner, new CardReward(CardCreationOptions.ForRoom(base.Owner, combatRoom.RoomType), 3, base.Owner));
+				var options = base.RunState?.GameMode == GameMode.Blitz
+                    ? BlitzRunModel.GetCardRewardOptions(base.Owner, combatRoom.RoomType)
+                    : CardCreationOptions.ForRoom(base.Owner, combatRoom.RoomType);
+                combatRoom.AddExtraReward(base.Owner, new CardReward(options, 3, base.Owner));
 				await PowerCmd.Apply<TheHuntPower>(choiceContext, base.Owner.Creature, 1m, base.Owner.Creature, this);
 			}
 		}

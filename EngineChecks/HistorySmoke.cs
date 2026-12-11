@@ -17,8 +17,8 @@ static class HistorySmoke
         var baseline=ConfigurationJson.Write(ModularRuntime.AllDefaults);
         foreach(var(id,doc)in bundles){
             ModularRuntime.SelectProfile(id);ModularRuntime.ValidateComplete(ModularRuntime.Draft);
-            Check(ModularRuntime.Draft.RuleVersion==(id=="builtin-history-113"?"0.113":"0.114"),"Fool stretch compatibility mode "+id);
-            Check(ConfigurationJson.Write(ModularRuntime.Draft)==ConfigurationJson.Write(doc.Configuration),"Profile installation altered data: "+id);
+            Check(ModularRuntime.Draft.RuleVersion==(id=="builtin-history-115"?"0.115":id=="builtin-history-113"?"0.113":"0.114"),"Fool stretch compatibility mode "+id);
+            Check(ConfigurationJson.Write(ModularRuntime.Draft)==ConfigurationJson.Write(CardDependencies.PinSpecials(doc.Configuration)),"Profile installation altered data: "+id);
             foreach(var canonical in ModularRuntime.Cards)foreach(var level in new[]{0,1}){
                 var card=(FoolPrototypeCard)canonical.ToMutable();if(level==1){if(!card.IsUpgradable)continue;card.UpgradeInternal(true);}
                 var desc=card.GetDescriptionForPile(PileType.None);

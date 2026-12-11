@@ -17,7 +17,7 @@ public sealed class RunConfiguration
     private string? _fingerprint;
     public string Fingerprint => _fingerprint??=GameplayFingerprint(Read());
     public static string GameplayFingerprint(CardConfiguration configuration) => Digest(ConfigurationJson.Write(configuration with {
-        RuleVersion="0.114", RequiredSpecialCards=null, Cards=configuration.Cards.Select(c=>c with {Artwork=null}).ToList()
+        RuntimeVersion=CardConfiguration.CurrentRuntime, RuleVersion="0.114", RequiredSpecialCards=null, Cards=configuration.Cards.Select(c=>c with {Artwork=null}).ToList()
     }));
     // Always return a new graph: editors cannot mutate the active run by sharing a List/Dictionary.
     public CardConfiguration Read() => ConfigurationJson.Read<CardConfiguration>(_envelope.ConfigurationJson);
@@ -27,6 +27,7 @@ public sealed class RunConfiguration
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(runId);
         EnsureValid(draft, registry);
+        draft = draft with { RuntimeVersion = CardConfiguration.CurrentRuntime };
         var payload = ConfigurationJson.Write(draft);
         return new(new(1, runId, "BetterCards", draft.RuntimeVersion, payload, Digest(payload)));
     }
@@ -35,7 +36,7 @@ public sealed class RunConfiguration
     {
         if (!modEnabled) throw new InvalidDataException("BetterCards is disabled; this mod run is invalid.");
         var e = ConfigurationJson.Read<RunConfigurationEnvelope>(saved);
-        if (e.SchemaVersion != 1 || e.ModId != "BetterCards" || e.RuntimeVersion != "0.114.0" || e.RunId != expectedRunId)
+        if (e.SchemaVersion != 1 || e.ModId != "BetterCards" || e.RuntimeVersion != CardConfiguration.CurrentRuntime || e.RunId != expectedRunId)
             throw new InvalidDataException("Run identity or runtime mismatch.");
         if (e.ConfigurationJson is null || e.Sha256 != Digest(e.ConfigurationJson)) throw new InvalidDataException("Corrupt run configuration.");
         var config = ConfigurationJson.Read<CardConfiguration>(e.ConfigurationJson);

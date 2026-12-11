@@ -29,7 +29,7 @@ static class RuntimeChecks
         harmony.Patch(AccessTools.Method(typeof(ModelIdSerializationCache),"Init"),transpiler:new HarmonyMethod(typeof(RuntimeChecks),nameof(WithoutNativeLog)));
         ModelIdSerializationCache.Init();
         ModelDb.InitIds();
-        Check(ModularRuntime.Draft.RuleVersion=="0.114"&&ModularRuntime.Profiles.SelectedId=="builtin-history-114","Fresh install did not select 0.114");
+        Check(ModularRuntime.Draft.RuleVersion=="0.115"&&ModularRuntime.Profiles.SelectedId=="builtin-history-115","Fresh install did not select 0.115");
         var fixtures=(ConfigurationProfiles)AccessTools.Field(typeof(ModularRuntime),"_profiles").GetValue(null)!;
         fixtures.EnsureBuiltIn("builtin-fool-0113","测试·愚者0113",ModularRuntime.DefaultsFor("0.113"));
         fixtures.EnsureBuiltIn("builtin-fool-0114","测试·愚者0114",ModularRuntime.Defaults);

@@ -60,7 +60,7 @@ internal sealed partial class GameCombatPort
                     var results=(await CreatureCmd.Damage(context,play.Target,N("amount"),ValueProp.Move,card,play)).ToList();attack.AddHit(results);
                     if(results.Any(r=>r.WasTargetKilled)&&CanContinue){
                         var targets=State.GetOpponentsOf(card.Owner.Creature).Where(c=>c.IsHittable).ToList();
-                        attack.AddHit(await CreatureCmd.Damage(context,targets,N("fatalAmount"),ValueProp.Move,card.Owner.Creature,card,play));
+                        attack.AddHit(await CreatureCmd.Damage(context,targets,N("fatalAmount"),ValueProp.Move | ValueProp.IsAoe,card.Owner.Creature,card,play));
                     }
                 }break;
             default:throw new InvalidDataException("Missing 0.114 module: "+effect.Template);

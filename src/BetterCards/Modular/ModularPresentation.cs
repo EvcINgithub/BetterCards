@@ -44,7 +44,7 @@ internal static class ModularPresentation
             if(BetterCards.Extensions.ActionExtensions.Get(e.Template) is {} extension){lines.Add(extension.Module.Description(key=>"{"+e.InstanceId+"_"+key+":diff()}"));continue;}
             if(e.Template=="History113.ScalingDagger"){lines.Add("造成{"+e.InstanceId+"_result:diff()}点伤害。\n可以被升级任意次。");continue;}
             if(e.Template=="History101.ScienceRider"){lines.Add(SpecialPresentation.Science(e,k=>"{"+e.InstanceId+"_"+k+":diff()}",card.Type,(MegaCrit.Sts2.Core.Models.Events.TinkerTime.RiderEffect)card.SpecialScienceRiderChoice));continue;}
-            if(ReviewedModuleText.TryDescribe(e,card.CurrentUpgradeLevel,k=>"{"+e.InstanceId+"_"+(e.Template=="GrowingAimOnKill"&&k=="amount"?"grownAmount":k)+":diff()}",k=>card.Value(e,k),true) is {} reviewed){lines.Add(reviewed);continue;}
+            if(ReviewedModuleText.TryDescribe(e,card.CurrentUpgradeLevel,k=>"{"+e.InstanceId+"_"+((e.Template is "GrowingAimOnKill" or "GrowingAimOnShotKill")&&k=="amount"?"grownAmount":k)+":diff()}",k=>card.Value(e,k),true) is {} reviewed){lines.Add(reviewed);continue;}
             if(e.Template.StartsWith("Role.")){lines.Add(RolePresentation.Description(card,e));continue;}
             var index=0;
             var markers=e.Numbers.ToDictionary(x=>x.Key,x=>new LevelNumber(900000000+index++));
@@ -62,7 +62,7 @@ internal static class ModularPresentation
     {
         decimal N(string name)=>card.Value(e,name);
         var hasCombat=card.IsMutable && card.Owner?.PlayerCombatState!=null;
-        var melodies=hasCombat?MelodyCmd.MelodiesThisTurn(card.Owner!):0;
+        var melodies=hasCombat?MelodyCmd.MelodyCount(card.Owner!):0;
         return e.Template switch{
             "History113.ScalingDagger"=>Math.Min(int.MaxValue,N("amount")+N("perUpgrade")*card.CurrentUpgradeLevel+N("acceleration")*card.CurrentUpgradeLevel*(card.CurrentUpgradeLevel+1m)/2),
             "Legacy099.Conflagration"=>N("amount")+N("perCard")*Roles099Templates.Attacks(card),
@@ -77,7 +77,7 @@ internal static class ModularPresentation
             _=>throw new InvalidDataException("Unsupported calculation")};
     }
     internal static bool IsArrowDamage(string template)=>template.StartsWith("Shoot",StringComparison.Ordinal);
-    internal static bool IsBlock(string template)=>template is "GainBlock" or "BlockPreserveStretch" or "BlockAgainIfArrowAvailable";
+    internal static bool IsBlock(string template)=>template is "GainBlock" or "BlockRepeatedPerMelody" or "BlockPreserveStretch" or "BlockAgainIfArrowAvailable";
     internal static bool IsDamage(string template)=>template is "History113.ScalingDagger" or "History108.TheBall" or "History100.Spite" or "History103.FollowThrough" or "History100.RecipientSupermassive" or "Legacy099.Conflagration" or "Legacy099.PactsEnd" or "Legacy099.FollowThrough" or "Legacy099.MementoMori" or "Damage" or "TimberFatalSweep114" or "TimberFatalSweep" or "DamageImpaledGainEnergy" or "DamageImpaledDraw" or "ImpaledDamageWeakVulnerable" or "DamageAgainAfterChoOrKi" or "DamageMultiplyIfImpaled" or "DamagePerMelodyHits" || IsArrowDamage(template);
 }
 
@@ -184,8 +184,8 @@ internal static class LegacyPowerIconPatch
     [HarmonyPrefix]private static bool Prefix(PowerModel __instance,ref string __result)
     {
         if((Silent099Presentation.Icon(__instance)??Roles099Presentation.Icon(__instance)??HistoryPresentation.Icon(__instance)) is {} icon){var asset="res://images/atlases/power_atlas.sprites/"+icon+".tres";__result=Godot.ResourceLoader.Exists(asset)?asset:"res://images/powers/missing_power.png";return false;}
-        if(!__instance.Id.Entry.StartsWith("BETTER_CARDS_FOOL_113_") && !FoolPowerTemplates.PowerTypes.Values.Contains(__instance.GetType()) && __instance is not ImpaledPower)return true;
-        var native=__instance.Id.Entry.Replace("BETTER_CARDS_FOOL_113_","").ToLowerInvariant();
+        if(!__instance.Id.Entry.StartsWith("BETTER_CARDS_FOOL_115_") && !__instance.Id.Entry.StartsWith("BETTER_CARDS_FOOL_113_") && !FoolPowerTemplates.PowerTypes.Values.Contains(__instance.GetType()) && __instance is not ImpaledPower)return true;
+        var native=__instance.Id.Entry.Replace("BETTER_CARDS_FOOL_113_","").Replace("BETTER_CARDS_FOOL_114_","").Replace("BETTER_CARDS_FOOL_115_","").ToLowerInvariant();
         if(native=="free_card_power")native="ensemble_power";
         var path="res://images/atlases/power_atlas.sprites/"+native+".tres";__result=Godot.ResourceLoader.Exists(path)?path:"res://images/powers/missing_power.png";return false;
     }
@@ -202,6 +202,19 @@ internal static class LegacyPowerTextPatch
             return true;
         }
         if(Silent099Presentation.TryText(key,out text)||Roles099Presentation.TryText(key,out text)||HistoryPresentation.TryText(key,out text))return true;
+        if(key.StartsWith("BETTER_CARDS_FOOL_114_") || key.StartsWith("BETTER_CARDS_FOOL_115_")){
+            var parts=key[22..].Split('.');
+            var (name,rule)=parts[0] switch {
+                "TUNE_POWER"=>("调音","每当你获得叽旋律时，升级手牌中的随机{Amount}张牌。"),
+                "VIOLENT_CHORD_POWER"=>("暴力和弦","每当你获得哇旋律时，对所有敌人造成{Amount}点伤害。"),
+                "KI_VERSE_POWER"=>("叽 诗句","本回合你打出的下{Amount}张哇或啾牌会额外打出一次。"),
+                "YAH_POWER"=>("呀！","每回合第一次让箭矢松脱时，获得{Amount}点能量。"),
+                "SHOW_OFF_POWER"=>("炫技","如果下一次射击击杀敌人，来源卡牌的瞄准永久增加{Amount}点。"),
+                _=>("","")
+            };
+            text=parts.Length==2 && parts[1]=="title"?name:rule;
+            return name.Length>0 && parts.Length==2 && parts[1] is "title" or "description";
+        }
         text="";if(!key.StartsWith("BETTER_CARDS_FOOL_113_"))return false;
         var pair=key[22..].Split('.');if(pair.Length!=2)return false;
         var (title,description)=pair[0] switch{

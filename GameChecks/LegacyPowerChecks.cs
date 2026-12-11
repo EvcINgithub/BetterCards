@@ -57,7 +57,7 @@ static class LegacyPowerChecks
         var h=new Harmony("BetterCards.LegacyPowerChecks");
         try
         {
-            h.Patch(AccessTools.Method(typeof(MelodyCmd),nameof(MelodyCmd.PlayedKiThisTurn)),prefix:new HarmonyMethod(typeof(LegacyPowerChecks),nameof(Melody)));
+            h.Patch(AccessTools.Method(typeof(MelodyCmd),nameof(MelodyCmd.HasKiMelody)),prefix:new HarmonyMethod(typeof(LegacyPowerChecks),nameof(Melody)));
             h.Patch(AccessTools.Method(typeof(PowerCmd),nameof(PowerCmd.Decrement)),prefix:new HarmonyMethod(typeof(LegacyPowerChecks),nameof(Decrement)));
             var apply=typeof(PowerCmd).GetMethods().Single(m=>m.Name=="Apply" && m.IsGenericMethodDefinition && m.GetParameters()[1].ParameterType==typeof(Creature));
             h.Patch(AccessTools.Method(typeof(BetterCardsFool_113_TunePower).Assembly.GetType("BetterCards.Modular.LegacyFoolCommands"),"GrantFreeCards"),prefix:new HarmonyMethod(typeof(LegacyPowerChecks),nameof(Grant)));
@@ -72,7 +72,7 @@ static class LegacyPowerChecks
             var tune=Power<BetterCardsFool_113_TunePower>(owner);
             PlayedKi=false;await tune.AfterSideTurnEnd(new ThrowingPlayerChoiceContext(),CombatSide.Player,[owner.Creature]);Check(Granted==0,"Tune triggered without Ki");
             PlayedKi=true;await tune.AfterSideTurnEnd(new ThrowingPlayerChoiceContext(),CombatSide.Enemy,[ally.Creature]);Check(Granted==0,"Tune triggered on enemy turn");
-            await tune.AfterSideTurnEnd(new ThrowingPlayerChoiceContext(),CombatSide.Player,[owner.Creature]);Check(Granted==2&&Recipient==owner.Creature,$"Tune grant mismatch: granted={Granted}, amount={tune.Amount}, recipient={ReferenceEquals(Recipient,owner.Creature)}, ki={MelodyCmd.PlayedKiThisTurn(owner)}");
+            await tune.AfterSideTurnEnd(new ThrowingPlayerChoiceContext(),CombatSide.Player,[owner.Creature]);Check(Granted==2&&Recipient==owner.Creature,$"Tune grant mismatch: granted={Granted}, amount={tune.Amount}, recipient={ReferenceEquals(Recipient,owner.Creature)}, ki={MelodyCmd.HasKiMelody(owner)}");
             var ensemble=Power<BetterCardsFool_113_EnsemblePower>(owner);
             Check(!ensemble.TryModifyEnergyCostInCombatLate(ownHand,2,out cost)&&cost==2,"Ensemble discounted its owner");
             Check(ensemble.TryModifyEnergyCostInCombatLate(allyHand,2,out cost)&&cost==0,"Ensemble failed to discount teammate");
@@ -82,7 +82,7 @@ static class LegacyPowerChecks
             await ensemble.AfterCardPlayed(new ThrowingPlayerChoiceContext(),Play(allyHand,0,2));Check(Decrements==before+1,"Legacy Ensemble skipped intermediate repeat");
             await ensemble.AfterCardPlayed(new ThrowingPlayerChoiceContext(),Play(allyHand,1,2));Check(Decrements==before+2,"Legacy Ensemble skipped final repeat");
             Check(tune.Id!=ModelDb.GetId(typeof(MegaCrit.Sts2.Core.Models.Powers.TunePower)),"Legacy Tune collides with vanilla");
-            Console.WriteLine($"PASS: {Count} legacy power callback checks against 0.114 models; command effects intercepted, no in-game visual claim.");
+            Console.WriteLine($"PASS: {Count} legacy power callback checks against 0.115 models; command effects intercepted, no in-game visual claim.");
         }
         finally {h.UnpatchAll(h.Id);}
     }

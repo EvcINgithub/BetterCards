@@ -21,7 +21,7 @@ static class LoaderChecks
     public static void Load()
     {
         // The standalone Godot harness has no release_info.json beside its executable.
-        AccessTools.Field(typeof(MegaCrit.Sts2.Core.Debug.ReleaseInfoManager),"<SemVer>k__BackingField").SetValue(MegaCrit.Sts2.Core.Debug.ReleaseInfoManager.Instance,new MegaCrit.Sts2.Core.Debug.SemanticVersion(0,114,0));
+        AccessTools.Field(typeof(MegaCrit.Sts2.Core.Debug.ReleaseInfoManager),"<SemVer>k__BackingField").SetValue(MegaCrit.Sts2.Core.Debug.ReleaseInfoManager.Instance,new MegaCrit.Sts2.Core.Debug.SemanticVersion(0,115,0));
         // Exercise the real DLL loader/initializer, using isolated test settings, without Steam startup.
         var manifest=System.Text.Json.JsonSerializer.Deserialize(System.IO.File.ReadAllText(ProjectSettings.GlobalizePath("res://../src/BetterCards/BetterCards.json")),JsonSerializationUtility.GetTypeInfo<ModManifest>())!;
         var mod=new Mod{path=ProjectSettings.GlobalizePath("res://.godot/mono/temp/bin/Debug"),manifest=manifest,modSource=ModSource.ModsDirectory};

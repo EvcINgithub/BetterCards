@@ -45,6 +45,18 @@ internal sealed partial class ModularEditorOverlay
     {
         if(BetterCards.Extensions.ActionExtensions.Get(spec.Id) is {} extension)return extension.Module.Name;
         if(spec.Id.StartsWith("Hit.",StringComparison.Ordinal))return RoleText.Titles.GetValueOrDefault(RoleCatalog.Native(spec.Id[4..]).Id.Entry,spec.Id[4..])+"·攻击";
+        var currentName=spec.Id switch {
+            "BlockRepeatedPerMelody"=>"和声之盾·重复格挡",
+            "LoseAllMelodies"=>"平稳韵律·失去所有旋律",
+            "GiveHandEthereal"=>"雕琢打击·赋予虚无",
+            "GrowingAimOnShotKill"=>"炫技·射击击杀成长",
+            "ApplySelf.Tune115"=>"调音",
+            "ApplySelf.KiVerse115"=>"叽 诗句",
+            "ApplySelf.ViolentChord115"=>"暴力和弦",
+            "ApplySelf.Yah115"=>"呀！",
+            _=>null
+        };
+        if(currentName!=null)return currentName+"（0.115）";
         if(ApprovedModuleText.Names.TryGetValue(spec.Id,out var approvedName))return approvedName;
         if(FoolPowerTemplates.PowerTypes.TryGetValue(spec.Id,out var type)){
             var model=ModelDb.GetById<PowerModel>(ModelDb.GetId(type));

@@ -169,7 +169,7 @@ internal static class ExtensionSmoke
         foreach(var kind in new[]{"same","missing","version","api","hash"}){
             var remote=list.ToList();if(kind=="missing")remote.Remove(token);if(kind=="version")remote[remote.IndexOf(token)]=token.Replace("-1.0.0-","-2.0.0-");if(kind=="hash")remote[remote.IndexOf(token)]=token[..^64]+new string('0',64);
             if(kind=="api")remote[remote.IndexOf(token)]=token.Replace("-API1-","-API2-");
-            var local=new PeerVersionInfo{version="0.114.0",gameplayAffectingMods=list,idDatabaseHash=123};
+            var local=new PeerVersionInfo{version="0.115.0",gameplayAffectingMods=list,idDatabaseHash=123};
             var handler=new HandshakeHandler();var manager=new HandshakeManager(handler,local,new PacketWriter{WarnOnGrow=false});manager.BeginHandshakeFor(2);
             var writer=new PacketWriter{WarnOnGrow=false};HandshakeManager.WriteHandshakeMessage(2,local with{gameplayAffectingMods=remote},writer);
             var reader=new PacketReader();reader.Reset(writer.Buffer);manager.HandshakeMessageReceived(2,reader);

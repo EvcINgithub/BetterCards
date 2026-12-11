@@ -39,6 +39,17 @@ internal static partial class ReviewedModuleText
     internal static string? TryDescribe(EffectDefinition e,int level,Func<string,string> number,Func<string,decimal>? value=null,bool cardText=false)
     {
         decimal V(string k)=>value?.Invoke(k)??e.Numbers[k].At(level);string N(string k)=>number(k);
+        switch(e.Template){
+            case "BlockRepeatedPerMelody":
+                var repeats=V("hits")==1?"":N("hits")+"次";
+                var extra=V("perMelody")==1?"一次":N("perMelody")+"次";
+                return $"获得{N("amount")}点格挡{repeats}。每拥有一种旋律，额外获得{extra}。";
+            case "ApplySelf.Tune115":return $"每当你获得叽旋律时，获得{N("amount")}点瞄准。";
+            case "ApplySelf.KiVerse115":return $"你打出的下{N("amount")}张哇或啾牌会额外打出一次。";
+            case "ApplySelf.Yah115":return $"每当你让箭矢松脱时，获得{N("amount")}点能量。";
+            case "ApplySelf.ViolentChord115":return $"每当你获得哇旋律时，对随机敌人造成{N("amount")}点伤害。";
+            case "GrowingAimOnShotKill":return $"获得{N("amount")}点瞄准。\n如果你的下一次射击击杀敌人，此牌的瞄准永久增加{N("growth")}点。";
+        }
         if(e.Template=="SoulsPerEnergyX")return V("upgradeMode")>0?"将X张已升级的灵魂随机加入抽牌堆。":"将X张灵魂随机加入抽牌堆。";
         if(e.Template is "StrengthLossPerEnergyX" or "WeakPerEnergyX"){
             var amount=V("bonus")==0?"X":"X+"+N("bonus");

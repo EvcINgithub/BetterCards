@@ -420,7 +420,7 @@ new("EndOfDays",0,"Necrobinder",null,null,null,false,false,["DoomPower"]),
 new("EndOfDays",1,"Necrobinder",null,null,null,false,false,[]),
 new("EnfeeblingTouch",0,"Necrobinder","RolePower.EnfeeblingTouchPower","Native",new Dictionary<string,string>{["amount"]="StrengthLoss"},false,false,["StrengthLoss"]),
 new("Eradicate",0,"Necrobinder",null,null,null,false,false,["Damage"]),
-new("Fear",0,"Necrobinder","Damage","SelectedEnemy",new Dictionary<string,string>{["amount"]="Damage",["hits"]="#1"},false,false,["Damage"]),
+
 new("Fear",1,"Necrobinder","RolePower.VulnerablePower","Native",new Dictionary<string,string>{["amount"]="VulnerablePower"},false,false,["VulnerablePower"]),
 new("Fetch",0,"Necrobinder",null,null,null,false,false,["OstyDamage","Cards"]),
 new("Flatten",0,"Necrobinder",null,null,null,false,false,["OstyDamage"]),

@@ -31,6 +31,7 @@ public sealed partial class ConfigurationProfiles
     {
         _path=path;_validate=validate;_validateStored=validateStored??validate;
         _library=File.Exists(path)?ConfigurationJson.Read<ConfigurationLibrary>(File.ReadAllText(path)):
+            initial.RuleVersion=="0.115" ? new(1,"builtin-history-115",[new("builtin-history-115","0.115 全卡方案",Clone(initial))]) :
             new(1,initial.RuleVersion=="0.114"?"builtin-fool-0114":"default",[new(initial.RuleVersion=="0.114"?"builtin-fool-0114":"default",initial.RuleVersion=="0.114"?"0.114 原版":"默认方案",Clone(initial))]);
         Validate(_library);
         if(!File.Exists(path))Commit(_library);

@@ -15,7 +15,7 @@ internal static class ReviewReleaseSmoke
         int count=0;void Check(bool ok,string why){if(!ok)throw new Exception("Review: "+why);count++;}
         T Field<T>(object o,string name)=>(T)AccessTools.Field(o.GetType(),name).GetValue(o)!;
         void Call(object o,string method)=>AccessTools.Method(o.GetType(),method).Invoke(o,null);
-        var originals=BundledProfileCatalog.Current();Check(originals.Length==15,"One preset per version");
+        var originals=BundledProfileCatalog.Current();Check(originals.Length==16,"One preset per version");
         foreach(var p in originals){ModularRuntime.ValidateComplete(p.Configuration);Check(true,"Valid integer schema "+p.Name);}
         Check(Harmony.GetPatchInfo(AccessTools.Method(typeof(StretchPower),nameof(StretchPower.ModifyBlockAdditive)))?.Postfixes.All(p=>p.PatchMethod.DeclaringType?.Name!="LegacyStretchAmountPatch")!=false,"No legacy stretch patch");
         var original=ModularRuntime.Draft;var changed=ConfigurationJson.Read<CardConfiguration>(ConfigurationJson.Write(original));
@@ -84,13 +84,13 @@ internal static class ReviewReleaseSmoke
         Check(ConfigurationJson.Write(editor.CaptureProfileDraft().Cards.Single(c=>c.Id==science.Id))==ConfigurationJson.Write(science),"Mode selectors preserve unchanged numerical definitions");
         AccessTools.Method(editor.GetType(),"FocusCard").Invoke(editor,[card.Id]);Call(editor,"Preview");
         ModularProfilesOverlay.Open(parent);await root.ToSignal(root.GetTree(),SceneTree.SignalName.ProcessFrame);
-        var profiles=parent.GetNode<ModularProfilesOverlay>("BetterCardsProfiles");var search=Field<LineEdit>(profiles,"_search");search.Text="qkfa";Call(profiles,"FilterProfiles");Check(Field<ItemList>(profiles,"_profiles").ItemCount==15,"Profile initial-letter search");
+        var profiles=parent.GetNode<ModularProfilesOverlay>("BetterCardsProfiles");var search=Field<LineEdit>(profiles,"_search");search.Text="qkfa";Call(profiles,"FilterProfiles");Check(Field<ItemList>(profiles,"_profiles").ItemCount==16,"Profile initial-letter search");
         AccessTools.Property(typeof(LocManager),"Language").SetValue(LocManager.Instance,"eng");Call(editor,"Preview");Check(true,"English language switch preserves editor formatting");AccessTools.Property(typeof(LocManager),"Language").SetValue(LocManager.Instance,"zhs");
         if(DisplayServer.GetName()!="headless"){
             profiles.Hide();await root.ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);using var screenshot=root.GetViewport().GetTexture().GetImage();screenshot.SavePng(ProjectSettings.GlobalizePath("res://../reference/checks/review-editor.png"));
             profiles.Show();await root.ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);using var shot=root.GetViewport().GetTexture().GetImage();shot.SavePng(ProjectSettings.GlobalizePath("res://../reference/checks/review-profiles.png"));
         }
         parent.QueueFree();WorkshopStorage.DirectoryOverride=null;
-        GD.Print($"PASS: {count} review release checks (15 presets, integer/ratio validation, native stretch, filler definitions, independent visual fingerprint, backup, old-library import, delta codes, restore, dependencies, preview, search and language).");
+        GD.Print($"PASS: {count} review release checks (16 presets, integer/ratio validation, native stretch, filler definitions, independent visual fingerprint, backup, old-library import, delta codes, restore, dependencies, preview, search and language).");
     }
 }

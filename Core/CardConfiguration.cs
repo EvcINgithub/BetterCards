@@ -90,7 +90,8 @@ public sealed record CardConfiguration
     public int SchemaVersion { get; init; } = 2;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? Scope {get;init;}
     public string RuleVersion { get; init; } = "0.113";
-    public string RuntimeVersion { get; init; } = "0.114.0";
+    public const string CurrentRuntime = "0.115.0";
+    public string RuntimeVersion { get; init; } = CurrentRuntime;
     // Explicitly adopted special cards outside this profile's standard coverage.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string[]? RequiredSpecialCards {get;init;}
     public List<ModularCardDefinition> Cards { get; init; } = [];

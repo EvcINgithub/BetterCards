@@ -98,7 +98,27 @@ internal sealed partial class GameCombatPort
                     for(var i=0;i<I("upgrade") && ultimate.IsUpgradable;i++)CardCmd.Upgrade(ultimate);
                     ultimate.FlorescenceCount=shots.Count;
                     await CardPileCmd.AddGeneratedCardToCombat(ultimate,PileType.Hand,card.Owner);break;
-                case "BlockPerMelody":await GainBlock(EffectTarget.Self,N("amount")+N("perMelody")*MelodyCmd.MelodiesThisTurn(card.Owner),cancellation);break;
+                case "LoseAllMelodies":
+                    MelodyCmd.LoseAll(card.Owner);
+                    break;
+                case "BlockRepeatedPerMelody":
+                    var blockGains=I("hits")+I("perMelody")*MelodyCmd.MelodyCount(card.Owner);
+                    for(var i=0;i<blockGains && CanContinue;i++)
+                        await GainBlock(EffectTarget.Self,N("amount"),cancellation);
+                    break;
+                case "GiveHandEthereal":
+                    if(I("count")==0)break;
+                    var prefs=new CardSelectorPrefs(Modular.SelectionPrompt,I("count"));
+                    var chosen=await CardSelectCmd.FromHand(context,card.Owner,prefs,
+                        c=>!c.GetKeywordsWithSources(KeywordSources.Local).Contains(CardKeyword.Ethereal),card);
+                    foreach(var choice in chosen)CardCmd.ApplyKeyword(choice,CardKeyword.Ethereal);
+                    break;
+                case "GrowingAimOnShotKill":
+                    await ApplySelfPower<AimPower>(N("amount")+Modular.GetPermanentGrowth(effect.InstanceId),cancellation);
+                    var shot=await PowerCmd.Apply<BetterCardsFool_115_ShowOffPower>(context,card.Owner.Creature,N("growth"),card.Owner.Creature,card);
+                    if(shot!=null){shot.CardInstance=Modular;shot.EffectId=effect.InstanceId;}
+                    break;
+                case "BlockPerMelody":await GainBlock(EffectTarget.Self,N("amount")+N("perMelody")*MelodyCmd.MelodyCount(card.Owner),cancellation);break;
                 case "ShootWithAimMultiplier":await Shoot(N("amount"),1,cancellation);break;
                 case "ShootWeakVulnerable":
                     if(target!=null && await ArrowCmd.ShootArrowAtTarget(target,card.Owner,ArrowAttack(N("amount")).Targeting(target),context) && target.IsAlive && CanContinue){
@@ -124,8 +144,8 @@ internal sealed partial class GameCombatPort
                     foreach(var item in picked)await CardPileCmd.Add(item,PileType.Hand);
                     await CardCmd.Discard(context,top.Except(picked).Where(c=>c.Pile==drawPile));break;
                 case "RetainHandAfterWahOrCho":
-                    if(MelodyCmd.PlayedWahThisTurn(card.Owner)||MelodyCmd.PlayedChoThisTurn(card.Owner))await ApplySelfPower<RetainHandPower>(N("amount"),cancellation);break;
-                case "ShootPerMelody":await Shoot(N("amount"),I("hits")+I("perMelody")*MelodyCmd.MelodiesThisTurn(card.Owner),cancellation);break;
+                    if(MelodyCmd.HasWahMelody(card.Owner)||MelodyCmd.HasChoMelody(card.Owner))await ApplySelfPower<RetainHandPower>(N("amount"),cancellation);break;
+                case "ShootPerMelody":await Shoot(N("amount"),I("hits")+I("perMelody")*MelodyCmd.MelodyCount(card.Owner),cancellation);break;
                 case "TransformSelfToSadness":if(play.IsLastInSeries)Modular.SetTransformation(SadnessToken.Create(State, card.Owner));break;
                 case "ApplyLegacyMythicForm":
                     var mythic=await PowerCmd.Apply<BetterCardsFool_113_MythicFormPower>(context,card.Owner.Creature,N("amount"),card.Owner.Creature,card);
@@ -153,7 +173,7 @@ internal sealed partial class GameCombatPort
                         if(selected!=null)await CardPileCmd.Add(selected,PileType.Draw,CardPilePosition.Top);
                     }break;
                 case "ShootPerEnergyX":if(Modular.EnergyX>0)await Shoot(N("amount"),Modular.EnergyX,cancellation);break;
-                case "DamagePerMelodyHits":await Damage(effect.Target,N("amount"),I("hits")+I("perMelody")*MelodyCmd.MelodiesThisTurn(card.Owner),cancellation);break;
+                case "DamagePerMelodyHits":await Damage(effect.Target,N("amount"),I("hits")+I("perMelody")*MelodyCmd.MelodyCount(card.Owner),cancellation);break;
                 case "GenerateJoyForOtherAllies":
                     foreach(var ally in Allies().Where(x=>x.Player!=card.Owner)){
                         var joys=Enumerable.Range(0,I("count")).Select(_=>(CardModel)State.CreateCard<BetterCardsFool_113_Joy>(ally.Player!)).ToList();
@@ -163,8 +183,8 @@ internal sealed partial class GameCombatPort
                     await ApplySelfPower<AimPower>(N("amount")+Modular.GetPermanentGrowth(effect.InstanceId),cancellation);
                     var show=await PowerCmd.Apply<BetterCardsFool_113_ShowOffPower>(context,card.Owner.Creature,N("growth"),card.Owner.Creature,card);
                     if(show!=null){show.CardInstance=Modular;show.EffectId=effect.InstanceId;}break;
-                case "DrawPerMelody":await Draw(I("amount")+I("perMelody")*MelodyCmd.MelodiesThisTurn(card.Owner),cancellation);break;
-                case "DamageAgainAfterChoOrKi":await Damage(effect.Target,N("amount"),MelodyCmd.PlayedChoThisTurn(card.Owner)||MelodyCmd.PlayedKiThisTurn(card.Owner)?2:1,cancellation);break;
+                case "DrawPerMelody":await Draw(I("amount")+I("perMelody")*MelodyCmd.MelodyCount(card.Owner),cancellation);break;
+                case "DamageAgainAfterChoOrKi":await Damage(effect.Target,N("amount"),MelodyCmd.HasChoMelody(card.Owner)||MelodyCmd.HasKiMelody(card.Owner)?2:1,cancellation);break;
                 case "DamageMultiplyIfImpaled":await Damage(effect.Target,N("amount"),1,cancellation);break;
                 case "ShootPerFlorescenceExhaust":await Shoot(N("amount")+N("perCard")*Modular.FlorescenceCount,1,cancellation);break;
                 default:throw new InvalidDataException("Missing finite template handler: "+effect.Template);

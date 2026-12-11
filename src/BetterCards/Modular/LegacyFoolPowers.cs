@@ -15,7 +15,7 @@ public sealed class BetterCardsFool_113_TunePower : PowerModel
     public override PowerStackType StackType => PowerStackType.Counter;
     public override async Task AfterSideTurnEnd(PlayerChoiceContext context, CombatSide side, IEnumerable<Creature> participants)
     {
-        if (side != CombatSide.Enemy && MelodyCmd.PlayedKiThisTurn(Owner.Player!))
+        if (side != CombatSide.Enemy && MelodyCmd.HasKiMelody(Owner.Player!))
         {
             Flash();
             await LegacyFoolCommands.GrantFreeCards(context,Owner,Amount);

@@ -72,7 +72,7 @@ internal sealed partial class ModularProfilesOverlay:Control
         foreach(var profile in library.Profiles)_entries.Add((profile.Id,profile.Name,profile.Description));
         _selected=selected??library.SelectedId;
         _search.Text="";FilterProfiles();
-        _current.Text="当前已加载："+ModularRuntime.SelectedProfileName+" · 适用游戏 "+ModularRuntime.Draft.RuntimeVersion;
+        _current.Text="当前已加载："+ModularRuntime.SelectedProfileName+" · 适用游戏 "+BetterCards.Core.CardConfiguration.CurrentRuntime;
         ShowSelected();
         if(ModularRuntime.StartupProfileNotice is {} notice)_status.Text=notice;
     }
@@ -92,7 +92,7 @@ internal sealed partial class ModularProfilesOverlay:Control
         if(_selected==null)return;
         var profile=ModularRuntime.Profiles.Profiles.Single(p=>p.Id==_selected);
         _name.Text=profile.Name;_description.Text=profile.Description;
-        _info.Text=$"适用游戏 {profile.Configuration.RuntimeVersion} · 共 {profile.Configuration.Cards.Count} 张牌 · 全部解锁";
+        _info.Text=$"适用游戏 {BetterCards.Core.CardConfiguration.CurrentRuntime} · 共 {profile.Configuration.Cards.Count} 张牌 · 全部解锁";
         var blocked=ModularRuntime.ProfileBlockReason(profile.Configuration);
         _load.Disabled=ModularRuntime.Active!=null||blocked!=null;
         _load.TooltipText=blocked??"";
@@ -110,7 +110,7 @@ internal sealed partial class ModularProfilesOverlay:Control
             int entry=_entries.FindIndex(p=>p.Id==_selected);
             if(entry>=0)_entries[entry]=(_selected,_name.Text.Trim(),_description.Text);
             FilterProfiles();
-            _current.Text="当前已加载："+ModularRuntime.SelectedProfileName+" · 适用游戏 "+ModularRuntime.Draft.RuntimeVersion;
+            _current.Text="当前已加载："+ModularRuntime.SelectedProfileName+" · 适用游戏 "+BetterCards.Core.CardConfiguration.CurrentRuntime;
             if(GodotObject.IsInstanceValid(_editor))_editor!.RefreshScope();
             _status.Text="方案名称与描述已保存（不会影响旧存档匹配）。";return true;
         }catch(Exception ex){_status.Text="说明未保存："+ex.Message;return false;}

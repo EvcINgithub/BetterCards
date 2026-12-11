@@ -12,13 +12,13 @@ internal static class ProfileComposition
         var original=card.Replaces??card.SourceCard;
         return original!=null&&Families.TryGetValue(original.Replace("CARD.",""),out var role)?role:card.RewardPool;
     }
-    // A partial source means native 0.114 rules outside its covered scope. Expand only
+    // A partial source means native 0.115 rules outside its covered scope. Expand only
     // those uncovered sections; intentionally removed cards in a covered scope stay removed.
     private static CardConfiguration Expand(CardConfiguration config)
     {
         var covered=ModularRuntime.CoveredOriginals(config);
         var cards=ConfigurationJson.Read<CardConfiguration>(ConfigurationJson.Write(config)).Cards;
-        var defaults=HistoricalProfiles.Read().Single(p=>p.Id=="builtin-history-114").Document.Configuration;
+        var defaults=HistoricalProfiles.Read().Single(p=>p.Id=="builtin-history-115").Document.Configuration;
         foreach(var card in defaults.Cards){
             if(config.Scope=="AllCards" && CardDependencies.IsUniqueSpecial(card.Replaces))continue;
             if(card.Replaces!=null&&!covered.Contains(card.Replaces)&&!cards.Any(c=>c.Id==card.Id||c.Replaces==card.Replaces))cards.Add(card);
