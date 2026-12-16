@@ -11,6 +11,7 @@ internal static class BundledProfileCatalog
     internal static void Install(ConfigurationProfiles profiles)
     {
         var desired=Current();
+        FoolOfficialText.Initialize(desired.Single(p=>p.Id=="builtin-history-115").Configuration);
         var legacy=BuiltIn099Profiles.Read(false).Concat(HistoricalProfiles.Read(false)).ToDictionary(p=>p.Id,p=>new List<CardConfiguration>{p.Document.Configuration});
         foreach(var (id,versions) in legacy){
             versions.AddRange(PreviousSplits(versions[0]));

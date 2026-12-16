@@ -1,6 +1,6 @@
 # BetterCards 扩展动作 Mod 开发说明（API 1）
 
-本文档对应 BetterCards 0.17.0 的 API 1（自 0.15.0 引入）、游戏 0.115.0 与 .NET 9。扩展作为独立 Mod 运行，无需修改 BetterCards 源码，也不依赖 RitsuLib。
+本文档对应 BetterCards 0.17.3 的 API 1（自 0.15.0 引入）、游戏 0.115.0 与 .NET 9。扩展作为独立 Mod 运行，无需修改 BetterCards 源码，也不依赖 RitsuLib。
 
 接口概览与兼容性说明见 [扩展动作接口概览](扩展动作接口概览.md)。
 

@@ -38,13 +38,36 @@ internal static class ModularPresentation
     }
     internal static string Description(FoolPrototypeCard card,IEnumerable<EffectDefinition>? effects=null)
     {
-        if(PoolCompatibility.IsFiller(card))return "兼容占位，无实际效果。仅在普通商店或极速开局缺少候选时补入，不进入正常奖励池。";
+        if(effects==null && FoolOfficialText.Description(card) is {} official)return official;
+        var inCombat=card.IsMutable && card.Owner?.PlayerCombatState!=null;
         var lines=new List<string>();
         foreach(var e in effects??card.ActiveEffects){
             if(BetterCards.Extensions.ActionExtensions.Get(e.Template) is {} extension){lines.Add(extension.Module.Description(key=>"{"+e.InstanceId+"_"+key+":diff()}"));continue;}
+            if(e.Template=="ApplySelf.CompostPower" && FoolOfficialText.Compost(e.InstanceId) is {} compost){lines.Add(compost);continue;}
             if(e.Template=="History113.ScalingDagger"){lines.Add("造成{"+e.InstanceId+"_result:diff()}点伤害。\n可以被升级任意次。");continue;}
             if(e.Template=="History101.ScienceRider"){lines.Add(SpecialPresentation.Science(e,k=>"{"+e.InstanceId+"_"+k+":diff()}",card.Type,(MegaCrit.Sts2.Core.Models.Events.TinkerTime.RiderEffect)card.SpecialScienceRiderChoice));continue;}
-            if(ReviewedModuleText.TryDescribe(e,card.CurrentUpgradeLevel,k=>"{"+e.InstanceId+"_"+((e.Template is "GrowingAimOnKill" or "GrowingAimOnShotKill")&&k=="amount"?"grownAmount":k)+":diff()}",k=>card.Value(e,k),true) is {} reviewed){lines.Add(reviewed);continue;}
+            string Variable(string key)=>"{"+e.InstanceId+"_"+key+":diff()}";
+            string Number(string key)
+            {
+                if(key=="amount"){
+                    if(e.Template is "GrowingAimOnKill" or "GrowingAimOnShotKill")return Variable("grownAmount");
+                    if(inCombat && e.Template is "DamagePerGeneratedSadness" or "DamagePerChoKiCard" or "DamagePerMelodyCard"
+                        or "Legacy099.Conflagration" or "Legacy099.MementoMori" or "BlockPerMelody")return Variable("result");
+                }
+                return Variable(key);
+            }
+            if(ReviewedModuleText.TryDescribe(e,card.CurrentUpgradeLevel,Number,k=>card.Value(e,k),true) is {} reviewed){
+                // Keep the editable formula visible when the result measures repetitions or a separate resource.
+                if(inCombat)reviewed+=e.Template switch{
+                    "BlockRepeatedPerMelody" or "ShootPerMelody" or "DamagePerMelodyHits"=>"（当前共"+Variable("result")+"次）",
+                    "DrawPerMelody"=>"（当前抽"+Variable("result")+"张）",
+                    "ExhaustModularSadnessForStretch"=>"（当前获得"+Variable("result")+"点拉伸）",
+                    "ShootPerFlorescenceExhaust"=>"（当前造成"+Variable("result")+"点伤害）",
+                    _=>""
+                };
+                lines.Add(reviewed);
+                continue;
+            }
             if(e.Template.StartsWith("Role.")){lines.Add(RolePresentation.Description(card,e));continue;}
             var index=0;
             var markers=e.Numbers.ToDictionary(x=>x.Key,x=>new LevelNumber(900000000+index++));
@@ -57,7 +80,7 @@ internal static class ModularPresentation
     // Native MegaRichTextLabel treats every ASCII [...] as BBCode, including version labels.
     // Keep real formatting tags and the editor's plain-text version labels untouched.
     internal static string SafeVersionLabels(string text)=>System.Text.RegularExpressions.Regex.Replace(text,@"\[(0\.\d+(?:\.\d+)?)\]","【$1】");
-    internal static bool IsCalculated(string template)=>template is "History113.ScalingDagger" or "Legacy099.Conflagration" or "Legacy099.MementoMori" or "ExhaustModularSadnessForStretch" or "DamagePerGeneratedSadness" or "DamagePerChoKiCard" or "DamagePerMelodyCard" or "BlockPerMelody" or "ShootPerFlorescenceExhaust" or "DrawPerMelody" or "ShootPerMelody" or "DamagePerMelodyHits";
+    internal static bool IsCalculated(string template)=>template is "History113.ScalingDagger" or "Legacy099.Conflagration" or "Legacy099.MementoMori" or "ExhaustModularSadnessForStretch" or "DamagePerGeneratedSadness" or "DamagePerChoKiCard" or "DamagePerMelodyCard" or "BlockPerMelody" or "BlockRepeatedPerMelody" or "ShootPerFlorescenceExhaust" or "DrawPerMelody" or "ShootPerMelody" or "DamagePerMelodyHits";
     internal static decimal Calculate(FoolPrototypeCard card,EffectDefinition e)
     {
         decimal N(string name)=>card.Value(e,name);
@@ -73,7 +96,7 @@ internal static class ModularPresentation
             "DamagePerMelodyCard"=>N("amount")+N("perCard")*(hasCombat?card.Owner!.PlayerCombatState!.AllCards.Count(c=>c.Tags.Any(t=>t is CardTag.Wah or CardTag.Cho or CardTag.Ki)):0),
             "BlockPerMelody" or "DrawPerMelody"=>N("amount")+N("perMelody")*melodies,
             "ShootPerFlorescenceExhaust"=>N("amount")+N("perCard")*card.FlorescenceCount,
-            "ShootPerMelody" or "DamagePerMelodyHits"=>N("hits")+N("perMelody")*melodies,
+            "BlockRepeatedPerMelody" or "ShootPerMelody" or "DamagePerMelodyHits"=>N("hits")+N("perMelody")*melodies,
             _=>throw new InvalidDataException("Unsupported calculation")};
     }
     internal static bool IsArrowDamage(string template)=>template.StartsWith("Shoot",StringComparison.Ordinal);
@@ -105,6 +128,9 @@ internal sealed class ModuleResultVar(EffectDefinition effect):DynamicVar(effect
     public override void UpdateCardPreview(CardModel card,CardPreviewMode mode,Creature? target,bool runGlobalHooks)
     {
         var modular=(FoolPrototypeCard)card;
+        if(effect.Template is "DamagePerGeneratedSadness" or "DamagePerChoKiCard" or "DamagePerMelodyCard"
+            && !WasJustUpgraded && modular.DynamicVars[effect.InstanceId+"_amount"].WasJustUpgraded)
+            UpgradeValueBy(0);
         var value=ModularPresentation.Calculate(modular,effect);
         BaseValue=value;
         DynamicVar preview=effect.Template switch{

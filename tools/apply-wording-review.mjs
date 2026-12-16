@@ -103,8 +103,12 @@ for(const p of rows){
  if(name)names[id]=name;
  // Its historical and current versions use different base hit counts and share a runtime formatter.
  if(id==='Role.MyShinies.0')continue;
- const body=note.match(/(?:卡面改为|卡面后半句同步与原版一致)：([\s\S]*)/)?.[1]?.replace(/。（[\s\S]*$/,'。').replaceAll('<br>','\n');
+ let body=note.match(/(?:卡面改为|卡面后半句同步与原版一致)：([\s\S]*)/)?.[1]?.replace(/。（[\s\S]*$/,'。').replaceAll('<br>','\n');
  if(!body){if(!name&&!id.endsWith('ScienceRider')&&id!=='Role.MadScience.1')errors.push(id+': unparsed note');continue;}
+ // The original review described the 0.114 debuff. The installed 0.115 power expires after one shot.
+ if(id==='Apply.DislikeYouPower')body=body.replace('在本回合从射击中','从下一次射击中');
+ // Only used by the Chinese editor. The actual card reads COMPOST.description from the game.
+ if(id==='ApplySelf.CompostPower')body=body.replace('有敌人死亡','有生物死亡');
  let text=manual.get(id);
  if(id.startsWith('RolePower.')&&powerRules[id.slice(10,-5)]){
    const prefix=body.match(/^使.+?获得以下效果：/)?.[0]??'';

@@ -34,7 +34,9 @@ internal static class ApprovedWordingSmoke
             var card=Preview(id,target,values);var actual=Visible(card.GetDescriptionForPile(PileType.None));
             Check(!string.IsNullOrWhiteSpace(actual)&&!Regex.IsMatch(actual,@"\{[^}]*\}"),id+" unresolved card text: "+actual);
             Check(!actual.Contains("卡面改为")&&!actual.Contains("数值>")&&!actual.Contains("与原版一致"),id+" review notes leaked");
-            var expected=row.GetProperty("expected").GetString()!;
+            var expected=id=="ApplySelf.CompostPower"
+                ?Visible(RoleCatalog.Native("Compost").ToMutable().GetDescriptionForPile(PileType.None))
+                :row.GetProperty("expected").GetString()!;
             if(Comparable(actual)!=Comparable(expected)){
                 differences.Add(new{id,target=target.ToString(),expected,actual});
                 // The Claw note explicitly permits preserving the modular explanation.

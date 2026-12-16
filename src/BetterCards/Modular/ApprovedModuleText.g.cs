@@ -7,10 +7,10 @@ internal static readonly Dictionary<string,string> Names=new(){
 ["RolePower.StarNextTurnPower"]="下回合星能",
 };
 internal static readonly Dictionary<string,Entry> Entries=new(){
-["Apply.DislikeYouPower|Self"]=new("使自身获得以下效果：在本回合从射击中额外受到{amount}%伤害。",new(){}),
-["Apply.DislikeYouPower|SelectedEnemy"]=new("这名敌人在本回合从射击中额外受到{amount}%伤害。",new(){}),
-["Apply.DislikeYouPower|SelectedAlly"]=new("使选定队友获得以下效果：在本回合从射击中额外受到{amount}%伤害。",new(){}),
-["Apply.DislikeYouPower|AllAllies"]=new("使所有玩家获得以下效果：在本回合从射击中额外受到{amount}%伤害。",new(){}),
+["Apply.DislikeYouPower|Self"]=new("使自身获得以下效果：从下一次射击中额外受到{amount}%伤害。",new(){}),
+["Apply.DislikeYouPower|SelectedEnemy"]=new("这名敌人从下一次射击中额外受到{amount}%伤害。",new(){}),
+["Apply.DislikeYouPower|SelectedAlly"]=new("使选定队友获得以下效果：从下一次射击中额外受到{amount}%伤害。",new(){}),
+["Apply.DislikeYouPower|AllAllies"]=new("使所有玩家获得以下效果：从下一次射击中额外受到{amount}%伤害。",new(){}),
 ["Apply.StretchPower|Self"]=new("获得{amount}点拉伸。",new(){}),
 ["Apply.StretchPower|SelectedEnemy"]=new("该敌人获得{amount}点拉伸。",new(){}),
 ["Apply.StretchPower|SelectedAlly"]=new("给另一名玩家{amount}点拉伸。",new(){}),
@@ -30,7 +30,7 @@ internal static readonly Dictionary<string,Entry> Entries=new(){
 ["ApplyEnnui|Self"]=new("在你的回合开始时，在你的手牌中加入{sadness}张悲伤并额外抽{amount}张牌。",new(){}),
 ["ApplyLegacyMythicForm|Self"]=new("在你的回合开始时，将{amount:one}张随机塔罗牌加入你的手牌。",new(){["upgraded"]=0m}),
 ["ApplySelf.AimPower|Self"]=new("获得{amount}点瞄准。",new(){}),
-["ApplySelf.CompostPower|Self"]=new("当有敌人死亡时，所有玩家获得{amount}点能量。",new(){}),
+["ApplySelf.CompostPower|Self"]=new("当有生物死亡时，所有玩家获得{amount}点能量。",new(){}),
 ["ApplySelf.CoveringFirePower|Self"]=new("每当你发射时，盟友获得{amount}点格挡。",new(){}),
 ["ApplySelf.DrawCardsNextTurnPower|Self"]=new("在下个回合抽{amount}张牌。",new(){}),
 ["ApplySelf.EncorePower|Self"]=new("你在本回合只能再打出{amount}张牌。",new(){}),

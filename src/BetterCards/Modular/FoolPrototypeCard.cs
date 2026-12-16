@@ -104,11 +104,16 @@ public abstract partial class FoolPrototypeCard : CardModel, IModularCard
     {
         foreach(var k in _definition.KeywordsAt(CurrentUpgradeLevel-1).Except(_definition.KeywordsAt(CurrentUpgradeLevel)))RemoveKeyword(Enum.Parse<CardKeyword>(k));
         foreach(var k in _definition.KeywordsAt(CurrentUpgradeLevel).Except(_definition.KeywordsAt(CurrentUpgradeLevel-1)))AddKeyword(Enum.Parse<CardKeyword>(k));
-        if(_definition.StarCost is {} stars && !HasStarCostX)UpgradeStarCostBy((int)(stars.At(CurrentUpgradeLevel)-stars.At(CurrentUpgradeLevel-1)));
-        EnergyCost.UpgradeBy((int)(_definition.Cost.At(CurrentUpgradeLevel)-_definition.Cost.At(CurrentUpgradeLevel-1)));
+        // The game marks a value as upgraded even when UpgradeValueBy receives zero.
+        decimal Delta(LevelNumber n)=>n.At(CurrentUpgradeLevel)-n.At(CurrentUpgradeLevel-1);
+        if(_definition.StarCost is {} stars && !HasStarCostX && Delta(stars)!=0)UpgradeStarCostBy((int)Delta(stars));
+        var costDelta=(int)Delta(_definition.Cost);
+        if(costDelta!=0)EnergyCost.UpgradeBy(costDelta);
         foreach(var effect in _definition.Effects)
-        foreach(var (parameter,number) in effect.Numbers)
-            DynamicVars[effect.InstanceId+"_"+parameter].UpgradeValueBy(number.At(CurrentUpgradeLevel)-number.At(CurrentUpgradeLevel-1));
+        foreach(var (parameter,number) in effect.Numbers){
+            var delta=Delta(number);
+            if(delta!=0)DynamicVars[effect.InstanceId+"_"+parameter].UpgradeValueBy(delta);
+        }
         AccessTools.Field(typeof(CardModel),"<TargetType>k__BackingField").SetValue(this,ResolveTarget(_definition,CurrentUpgradeLevel));
         RestoreSpecialAdjustments();
     }

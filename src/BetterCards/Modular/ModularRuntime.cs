@@ -123,6 +123,7 @@ internal static partial class ModularRuntime
     {Active=previous;Activate(previous?.Read()??Draft);}
     internal static void End()
     {_hostLoadSession=null;Active=null;if(_draft!=null)Activate(_draft);}
+    internal static bool Uses115Rules {get;private set;}
     private static void Activate(CardConfiguration config)
     {
         // Original models remain valid art/hover-tip sources after removal from reward pools.
@@ -130,6 +131,7 @@ internal static partial class ModularRuntime
             var original=ModelDb.GetByIdOrNull<CardModel>(ModelId.Deserialize(definition.Replaces!));
             if(original!=null)AccessTools.Field(typeof(CardModel),"_pool").SetValue(original,Pool(definition.RewardPool));
         }
+        Uses115Rules=config.RuleVersion=="0.115";
         SadnessToken.Select(config);
         _definitions=config.Cards.ToDictionary(c=>c.Id,StringComparer.Ordinal);
         _coveredOriginals=CoveredOriginals(config);
