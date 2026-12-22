@@ -42,6 +42,13 @@ public partial class EngineSmoke:Node
                 System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(ModularRuntime.ConfigPath)!);
                 System.IO.File.WriteAllText(ModularRuntime.ConfigPath,ConfigurationJson.Write(document.Configuration));
             }
+            if(OS.GetCmdlineUserArgs().Contains("--signature")){
+#if SIGNATURELIB_TEST
+                SignatureLibSmoke.Init();
+#else
+                throw new InvalidOperationException("Set SIGNATURELIB_DIR to your SignatureLib folder and rebuild EngineChecks.");
+#endif
+            }
             LoaderChecks.Load();
             CardVisualSmoke.BindNativeScripts();
             if(OS.GetCmdlineUserArgs().Contains("--extensions")){ExtensionSmoke.BeforeModels();LoaderChecks.LoadExample();}
@@ -69,6 +76,9 @@ public partial class EngineSmoke:Node
             AccessTools.Property(typeof(LocManager),"Language").SetValue(loc,"zhs");
             AccessTools.Method(typeof(LocManager),"LoadLocFormatters").Invoke(loc,null);
             AccessTools.Property(typeof(LocManager),"Instance").SetValue(null,loc);
+#if SIGNATURELIB_TEST
+            if(OS.GetCmdlineUserArgs().Contains("--signature")){SignatureLibSmoke.Run(this);GetTree().Quit();return;}
+#endif
             if(OS.GetCmdlineUserArgs().Contains("--card-descriptions")){await CardDescriptionSmoke.Run();GetTree().Quit();return;}
             if(OS.GetCmdlineUserArgs().Contains("--version-115")){await Version115Smoke.Run();GetTree().Quit();return;}
             if(OS.GetCmdlineUserArgs().Contains("--module-glow")){await ModuleGlowSmoke.Run();GetTree().Quit();return;}

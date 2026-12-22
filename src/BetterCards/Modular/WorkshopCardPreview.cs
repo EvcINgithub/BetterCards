@@ -10,10 +10,11 @@ internal sealed partial class WorkshopCardPreview:TextureRect
     private SubViewport? _viewport;
     private readonly string _previewKey=Guid.NewGuid().ToString("N");
     internal NCard? CardView {get;private set;}
-    internal void ShowCard(ModularCardDefinition definition,int level=0)
+    internal void ShowCard(ModularCardDefinition definition,int level=0,bool showSignature=false)
     {
         // Build and validate before replacing the last valid visual.
         var model=CustomCards.ArtPreview(definition,_previewKey);model.SetWorkshopPreviewLevel(level);
+        if(showSignature)SignatureLibCompatibility.BindPreview(model,definition.Id);
         if(_viewport==null){
             _viewport=new(){Size=new(720,1000),TransparentBg=true,Disable3D=true,RenderTargetUpdateMode=SubViewport.UpdateMode.Always};AddChild(_viewport);
             CardView=ResourceLoader.Load<PackedScene>("res://scenes/cards/card.tscn").Instantiate<NCard>();

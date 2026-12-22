@@ -73,6 +73,7 @@ internal static partial class ModularRuntime
         }
         _draft=_profiles.Selected.Configuration;
         Activate(_draft);Ready=true;
+        SignatureLibCompatibility.Install();
     }
     internal static string? StartupProfileNotice {get;private set;}
     internal static string? ProfileBlockReason(CardConfiguration config){try{ValidateComplete(config);return null;}catch(Exception ex){return ex.Message;}}
